@@ -1,0 +1,34 @@
+name: Publicar MK Fiado
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair pacote
+        run: |
+          set -e
+          mkdir -p /tmp/pacote
+          unzip -q mk-fiado-v1-publicar.zip -d /tmp/pacote
+          rm -rf /tmp/pacote/__MACOSX
+          if [ ! -f /tmp/pacote/index.html ]; then
+            top=$(find /tmp/pacote -mindepth 2 -maxdepth 3 -name index.html | head -n 1)
+            if [ -n "$top" ]; then
+              src=$(dirname "$top")
+              mkdir -p /tmp/pacote-raiz
+              cp -a "$src"/. /tmp/pacote-raiz/
+              rm -rf /tmp/pacote
+              mv /tmp/pacote-raiz /tmp/pacote
+            fi
+          fi
+          test -f /tmp/pacote/index.html
+          cp -a /tmp/pacote/. .
+          rm -f mk-fiado-v1-publicar.zip
+          if [ ! -f CNAME ]; then echo "fiado.mkaudiovisualoficial.com.br" > CNAME; fi
+          git config user.name "mk-audiovisual"
+          git config user.email "mk-audiovisual@users.noreply.github.com"
+          git add -A
+          git commit -m "Publicar MK Fiado"
+          git push

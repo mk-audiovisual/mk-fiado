@@ -42,6 +42,57 @@ nav.abas button.ativo{color:var(--gold2)}nav.abas .ico{font-size:19px}
 video{width:100%;border-radius:14px;background:#000}
 .recibo{background:#fff;color:#111;border-radius:14px;padding:20px}.recibo .cab{background:#000;color:var(--gold2);margin:-20px -20px 16px;padding:16px 20px;border-radius:14px 14px 0 0;display:flex;gap:12px;align-items:center}
 .recibo .cab img{width:52px;height:52px;border-radius:10px;object-fit:cover}.recibo .valor{font-size:30px;font-weight:900}
+
+/* Mensalidades premium */
+.mens-hero{background:radial-gradient(560px 260px at 50% -70px,rgba(240,210,122,.34),transparent 68%),linear-gradient(180deg,#211a09,#100d06);border:1px solid var(--gold);border-radius:22px;padding:26px 20px;margin-bottom:14px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.mens-hero .olho{color:var(--gold2);font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.mens-hero h2{font-size:clamp(27px,6vw,40px);line-height:1.08;margin:10px 0}
+.mens-hero h2 em{font-style:normal;color:var(--gold2)}
+.mens-hero p{color:#e8dcc0;margin:0 auto;max-width:560px;line-height:1.55}
+.mens-selos{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.mens-selo{background:rgba(212,175,55,.14);border:1px solid var(--gold);color:var(--gold2);font-weight:800;font-size:13px;padding:7px 13px;border-radius:999px}
+.mens-ancora{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mens-ancora b{font-size:30px;color:var(--gold2)}
+.mens-ancora span{color:var(--muted);font-size:14px;text-align:left;line-height:1.4}
+.mens-zap{background:#0b141a;border:1px solid #1f3a2d;border-radius:20px;padding:18px;margin-bottom:14px}
+.mens-zap h3{margin:0 0 4px}.mens-zap .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.mens-bolha{background:#005c4b;color:#e7ffdb;border-radius:4px 16px 16px 16px;padding:14px 16px;max-width:520px;line-height:1.55;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.mens-bolha small{display:block;text-align:right;color:#a8d8b9;margin-top:8px}
+.mens-bolha .pix{background:rgba(0,0,0,.28);border-radius:10px;padding:9px 12px;margin-top:10px;font-weight:800}
+.mens-planos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:700px){.mens-planos{grid-template-columns:1fr}}
+.mens-plano{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:24px 20px 20px}
+.mens-plano.destaque{background:radial-gradient(420px 220px at 50% -60px,rgba(240,210,122,.4),transparent 70%),linear-gradient(180deg,#2a210c,#141005);border:2px solid var(--gold);box-shadow:0 20px 48px rgba(212,175,55,.22)}
+.mens-tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;font-weight:900;font-size:13px;padding:6px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.mens-plano h3{margin:6px 0 2px;font-size:21px;text-align:center}
+.mens-preco{text-align:center;margin:10px 0 2px}.mens-preco b{font-size:46px;color:var(--gold2);letter-spacing:-.02em}.mens-preco span{color:var(--muted);font-weight:700}
+.mens-dia{text-align:center;color:var(--muted);font-size:14px;margin:0 0 16px}
+.mens-plano ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;line-height:1.45}
+.mens-plano li{padding-left:28px;position:relative}.mens-plano li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:900}
+button.mens-cta{width:100%;padding:17px 18px;font-size:18px;border-radius:16px}
+button.mens-verde{background:linear-gradient(180deg,#2ee06f,#16a34a);color:#04150a;border:0;box-shadow:0 14px 30px rgba(34,197,94,.3)}
+button.mens-dourado{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;border:0;box-shadow:0 14px 30px rgba(212,175,55,.28)}
+.mens-atual{text-align:center;color:var(--ok);font-weight:900;margin:0 0 14px}
+.mens-pacotes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.mens-pacotes{grid-template-columns:1fr}}
+.mens-pacote{position:relative;background:#0d0d0d;border:1px solid var(--line);border-radius:18px;padding:20px 16px 16px;text-align:center}
+.mens-pacote.melhor{border:2px solid var(--gold);background:linear-gradient(180deg,#211a09,#100d06)}
+.mens-pacote .q{font-size:24px;font-weight:900}.mens-pacote .v{font-size:28px;font-weight:900;color:var(--gold2);margin:6px 0 2px}
+.mens-pacote .custo{color:var(--muted);font-size:13px;margin:0 0 14px}
+.mens-pacote button{width:100%}
+.mens-passos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+@media(max-width:700px){.mens-passos{grid-template-columns:1fr}}
+.mens-passo{background:#0d0d0d;border:1px solid var(--line);border-radius:16px;padding:16px}
+.mens-passo b.num{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;font-size:17px;margin-bottom:8px}
+.mens-beneficios{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.mens-beneficios{grid-template-columns:1fr}}
+.mens-beneficio{background:#0d0d0d;border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.5}
+.mens-beneficio b{display:block;color:var(--gold2);margin-bottom:4px}
+.mens-faq details{background:#0d0d0d;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.mens-faq summary{cursor:pointer;font-weight:800}
+.mens-faq p{color:var(--muted);line-height:1.55;margin:10px 0 0}
+.mens-final{text-align:center;background:radial-gradient(520px 240px at 50% -70px,rgba(240,210,122,.34),transparent 68%),linear-gradient(180deg,#211a09,#100d06);border:1px solid var(--gold)}
+.mens-final h2{font-size:clamp(24px,5vw,34px);line-height:1.15}
 </style>
 </head>
 <body>
@@ -258,16 +309,82 @@ function concluirCadastro(){const nome=$("#cd_nome").value.trim(),resp=$("#cd_re
  const primeiro=!DB.cadastroFeito;DB.cadastroFeito=true;DB.cadastroReaberto=false;
  if(primeiro||!DB.licenca.inicioTeste)DB.licenca.inicioTeste=new Date().toISOString();
  salvar("cadastro");aba="painel";toast(primeiro?"Cadastro concluído! Teste grátis de 2 dias iniciado. Configurações travadas.":"Cadastro corrigido e travado de novo.");render();setTimeout(popupDiario,600);}
-function telaMensalidades(){const lic=estadoLicenca();
- $("#tela").innerHTML='<div class="card"><h2>Mensalidades</h2>'
- +"<p class='suave'>"+(lic.estado==="travado"?"O teste terminou e o sistema travou. Escolha um plano para destravar e continuar usando — seus dados continuam guardados.":lic.estado==="teste"?"Você está no teste grátis de 2 dias. Escolha um plano para continuar depois do teste, sem travar.":"Escolha um plano oficial do MK Fiado. O pedido fica registrado e a MK libera para você.")+"</p>"
- +(DB.plano?"<p>Plano atual: <b class='gold'>"+PLANOS[DB.plano].nome+"</b></p>":"")
- +Object.entries(PLANOS).map(([k,p])=>'<div class="item"><b>'+p.nome+" — "+BRL(p.preco)+'/mês</b><div class="suave pequeno">'+p.desc+"</div>"
- +'<div class="acoes"><button class="mini principal" onclick="solicitar(\'plano\',\''+k+'\')">Quero este plano</button></div></div>').join("")
- +"<h3>Pacotes extras de cobrança</h3>"
- +PACOTES.map(p=>'<div class="item"><b>'+p.q+" cobranças — "+BRL(p.p)+"</b>"
- +'<div class="acoes"><button class="mini" onclick="solicitar(\'pacote\',\''+p.q+'\')">Quero este pacote</button></div></div>').join("")
- +"<p class='pequeno suave'>Ao tocar, o pedido fica registrado no sistema e abre o WhatsApp do Claudinho com a mensagem pronta. A liberação é feita pela MK.</p></div>";}
+function telaMensalidades(){const lic=estadoLicenca(),loja=DB.loja.nome||"sua loja";
+ const contexto=lic.estado==="travado"?"O teste terminou e o sistema travou. Escolha um plano para destravar e continuar usando — seus dados continuam guardados, nada foi apagado."
+  :lic.estado==="teste"?"Você está no teste grátis de 2 dias. Assine agora e continue depois do teste, sem travar e sem perder nenhum lançamento."
+  :"Escolha um plano oficial do MK Fiado e pare de perder dinheiro com fiado esquecido.";
+ const pacote=(q,melhor)=>{const p=PACOTES.find(x=>x.q===q),custo=(p.p/p.q).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  return '<div class="mens-pacote'+(melhor?" melhor":"")+'">'+(melhor?'<span class="mens-tag">★ Melhor custo</span>':"")
+  +'<div class="q">'+p.q.toLocaleString("pt-BR")+' cobranças</div><div class="v">'+BRL(p.p)+'</div>'
+  +'<p class="custo">sai por <b class="gold">'+custo+'</b> por cobrança</p>'
+  +'<button class="'+(melhor?"mens-dourado":"")+'" onclick="solicitar(\'pacote\',\''+p.q+'\')">Quero este pacote</button></div>';};
+ $("#tela").innerHTML=
+ '<section class="mens-hero"><div class="olho">Mensalidades MK Fiado</div>'
+ +'<h2>Fiado esquecido é <em>dinheiro perdido</em></h2>'
+ +'<p>'+contexto+' O MK Fiado lembra, cobra no WhatsApp e registra quem pagou — para o dinheiro voltar para o seu caixa.</p>'
+ +'<div class="mens-selos"><span class="mens-selo">🎁 Teste grátis de 2 dias</span><span class="mens-selo">✔ Sem custo escondido</span><span class="mens-selo">✔ Sem cartão no teste</span></div>'
+ +'<div class="mens-ancora"><b>R$ 97<span style="font-size:16px">/mês</span></b><span>menos de <b class="gold">R$ 3,25 por dia</b><br>Um único fiado de R$ 100 recuperado já paga o mês inteiro.</span></div>'
+ +(DB.plano?'<p class="mens-atual" style="margin-top:16px">Seu plano atual: '+PLANOS[DB.plano].nome+'</p>':"")
+ +'</section>'
+ +'<section class="mens-zap"><h3>É assim que o cliente recebe 👇</h3><p class="sub">Exemplo da mensagem de cobrança pronta no WhatsApp, com o nome da sua loja e a sua chave Pix:</p>'
+ +'<div class="mens-bolha">Olá, João! Aqui é da <b>'+esc(loja)+'</b>. Passando para lembrar do seu fiado em aberto de <b>R$ 150,00</b>.'
+ +(DB.loja.pix?'<div class="pix">💠 Pagar pelo Pix: '+esc(DB.loja.pix)+'</div>':'<div class="pix">💠 Pagar pelo Pix da loja</div>')
+ +'Se já pagou ou precisa de um prazo, responde aqui pra gente combinar. Obrigado!<small>09:00 ✓✓</small></div>'
+ +'<p class="pequeno suave" style="margin:12px 0 0">Quem não responde recebe de novo <b>2 vezes por dia, todos os dias</b>, até dar uma posição. Quem promete pagar fica pausado até a data combinada.</p></section>'
+ +'<div class="mens-planos">'
+ +'<section class="mens-plano destaque"><span class="mens-tag">★ Mais completo</span><h3>Automático</h3>'
+ +'<div class="mens-preco"><b>R$ 197</b><span>/mês</span></div><p class="mens-dia">para quem quer cobrar sem apertar um por um</p>'
+ +'<ul><li><b>Cobrança automática no WhatsApp</b>, sem você apertar um por um</li>'
+ +'<li><b>300 cobranças por mês</b> já incluídas no plano</li>'
+ +'<li>Cobrança <b>2 vezes por dia</b> até o cliente dar uma posição</li>'
+ +'<li>Pausa automática quando o cliente promete pagar</li>'
+ +'<li>Clientes, fiado, baixa parcial ou total e <b>recibo em PDF com a logo da loja</b></li>'
+ +'<li>Painel com total a receber, vencidos e maiores devedores</li>'
+ +'<li>Funciona <b>offline</b> no celular e no computador</li></ul>'
+ +'<button class="mens-cta mens-verde" onclick="solicitar(\'plano\',\'automatico\')">Quero o Automático</button>'
+ +'<p class="pequeno suave" style="text-align:center;margin:12px 0 0">Pedido registrado na hora · liberação feita pela MK</p></section>'
+ +'<section class="mens-plano"><h3>Básico</h3>'
+ +'<div class="mens-preco"><b>R$ 97</b><span>/mês</span></div><p class="mens-dia">menos de R$ 3,25 por dia</p>'
+ +'<ul><li><b>Fila diária pronta</b> para apertar e enviar no WhatsApp</li>'
+ +'<li>Pop-up de cobrança de manhã e de tarde, todos os dias</li>'
+ +'<li>Mensagem pronta com valor e chave Pix da loja</li>'
+ +'<li>Pausa quando o cliente dá uma posição e promete pagar</li>'
+ +'<li>Clientes, fiado, baixa parcial ou total e <b>recibo em PDF com a logo da loja</b></li>'
+ +'<li>Painel com total a receber, vencidos e maiores devedores</li>'
+ +'<li>Funciona <b>offline</b> no celular e no computador</li></ul>'
+ +'<button class="mens-cta mens-dourado" onclick="solicitar(\'plano\',\'basico\')">Quero o Básico</button>'
+ +'<p class="pequeno suave" style="text-align:center;margin:12px 0 0">Pedido registrado na hora · liberação feita pela MK</p></section>'
+ +'</div>'
+ +'<section class="card"><h2>Pacotes extras de cobrança</h2><p class="suave">Para o plano Automático: acabou o saldo do mês, é só recarregar. Quanto maior o pacote, menor o custo por cobrança.</p>'
+ +'<div class="mens-pacotes">'+pacote(200,false)+pacote(500,false)+pacote(1000,true)+'</div></section>'
+ +'<section class="card"><h2 style="text-align:center">Contratar leva 1 minuto ⏱️</h2>'
+ +'<div class="mens-passos">'
+ +'<div class="mens-passo"><b class="num">1</b><br><b>Escolha o plano</b><p class="suave pequeno">Toque no botão do plano que combina com a sua loja.</p></div>'
+ +'<div class="mens-passo"><b class="num">2</b><br><b>Confirme no WhatsApp</b><p class="suave pequeno">Abre a conversa com o Claudinho já com a mensagem pronta. É só enviar.</p></div>'
+ +'<div class="mens-passo"><b class="num">3</b><br><b>A MK libera</b><p class="suave pequeno">O pedido fica registrado no sistema e a liberação é feita pela MK. Seus dados continuam onde estão.</p></div>'
+ +'</div></section>'
+ +'<section class="card"><h2>O que você ganha</h2><div class="mens-beneficios">'
+ +'<div class="mens-beneficio"><b>💰 Dinheiro de volta no caixa</b>Fiado vencido cobrado todo dia, sem depender da sua memória.</div>'
+ +'<div class="mens-beneficio"><b>📲 Cobrança que insiste</b>2 vezes por dia até o cliente responder — e para sozinha quando ele dá uma posição.</div>'
+ +'<div class="mens-beneficio"><b>🧾 Recibo profissional</b>Baixa parcial ou total com recibo em PDF com a logo da sua loja.</div>'
+ +'<div class="mens-beneficio"><b>📴 Funciona offline</b>Sem internet na loja, continua lançando e cobrando; tudo fica guardado no aparelho.</div>'
+ +'<div class="mens-beneficio"><b>👀 Você enxerga tudo</b>Total a receber, vence hoje, vencidos e maiores devedores num painel só.</div>'
+ +'<div class="mens-beneficio"><b>🔒 Seus dados ficam</b>Teste, trava ou troca de plano: nenhum lançamento é apagado.</div>'
+ +'</div></section>'
+ +'<section class="card mens-faq"><h2>Dúvidas frequentes</h2>'
+ +'<details><summary>Preciso de cartão para o teste de 2 dias?</summary><p>Não. O teste grátis de 2 dias começa no cadastro da loja, sem cartão e sem custo escondido.</p></details>'
+ +'<details><summary>O que acontece quando o teste acaba?</summary><p>O sistema trava e mostra como falar com o Claudinho, mas nenhum dado é apagado. Assinando um plano, a MK destrava e você continua de onde parou.</p></details>'
+ +'<details><summary>Qual a diferença do Básico para o Automático?</summary><p>No Básico, a fila de cobrança chega pronta e você aperta para enviar no WhatsApp, um por um. No Automático, a cobrança sai sem você apertar um por um, com 300 cobranças por mês incluídas.</p></details>'
+ +'<details><summary>E se acabarem as 300 cobranças do mês?</summary><p>É só pedir um pacote extra: 200, 500 ou 1.000 cobranças. O de 1.000 tem o melhor custo por cobrança.</p></details>'
+ +'<details><summary>Como pago e quem libera meu plano?</summary><p>Toque no botão do plano: o pedido fica registrado e abre o WhatsApp do Claudinho com a mensagem pronta. Você combina o pagamento com ele e a liberação é feita pela MK.</p></details>'
+ +'<details><summary>Funciona sem internet?</summary><p>Funciona. Os dados ficam guardados no aparelho e o sistema continua abrindo offline; o envio da cobrança usa o WhatsApp quando houver conexão.</p></details>'
+ +'</section>'
+ +'<section class="card mens-final"><h2>Não deixe o fiado virar prejuízo</h2>'
+ +'<p class="suave">Comece pelo plano que combina com a sua loja. Contratar leva 1 minuto.</p>'
+ +'<div class="linha"><button class="mens-cta mens-verde" onclick="solicitar(\'plano\',\'automatico\')">Quero o Automático — R$ 197/mês</button>'
+ +'<button class="mens-cta mens-dourado" onclick="solicitar(\'plano\',\'basico\')">Quero o Básico — R$ 97/mês</button></div>'
+ +'<p class="pequeno suave" style="margin:14px 0 0">🎁 Teste grátis de 2 dias · ✔ Sem custo escondido · Pedido registrado e liberação feita pela MK</p></section>';}
+
 function telaAdmin(){
  if(adminLogado){$("#tela").innerHTML='<div class="card"><h2>Administrador MK</h2>'
  +"<p class='suave'>Você está na área do administrador: valores, planos, pacotes, liberação e configuração ficam só aqui, ocultos para o funcionário.</p>"

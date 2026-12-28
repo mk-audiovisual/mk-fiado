@@ -53,10 +53,10 @@ video{width:100%;border-radius:14px;background:#000}
 </header>
 <div class="linha" style="margin:0 0 14px">
 <button id="btnInstalar" class="principal oculto">⬇ Instalar aplicativo</button>
-<button onclick="abrirVideo('apresentacao.mp4','Apresentação')">▶ Apresentação</button>
 <button onclick="abrirVideo('tutorial.mp4','Aprenda comigo')">▶ Aprenda comigo</button>
 </div>
 <p class="pequeno suave" id="statusSync"></p>
+<p class="pequeno gold" id="avisoTeste"></p>
 <main id="tela"></main>
 <div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.<br>Desenvolvedor: Claudinho Maceió</div>
 </div>
@@ -70,7 +70,24 @@ const fmtData=d=>d?d.split("-").reverse().join("/"):"—";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let DB;try{DB=JSON.parse(localStorage.getItem("mkfiado_v1"))||null}catch(e){DB=null}
-if(!DB)DB={loja:{nome:"",responsavel:"",whats:"",pix:"",logo:""},clientes:[],lancamentos:[],pagamentos:[],cobrancas:[],pedidos:[],plano:null,creditos:0,adminHash:"",fila:[],reciboSeq:0,ultimoPopup:""};
+if(!DB)DB={loja:{nome:"",responsavel:"",whats:"",pix:"",logo:""},clientes:[],lancamentos:[],pagamentos:[],cobrancas:[],pedidos:[],plano:null,creditos:0,adminHash:"",fila:[],reciboSeq:0,ultimoPopup:"",licenca:null};
+if(!DB.licenca)DB.licenca={inicioTeste:new Date().toISOString(),liberadoAte:"",semPrazo:false,travadoManual:false};
+const WHATS_CLAUDINHO="5511939329761";
+function estadoLicenca(){const L=DB.licenca,agora=Date.now();
+ if(L.semPrazo)return{estado:"liberado",texto:"Liberado sem prazo"};
+ if(L.liberadoAte&&new Date(L.liberadoAte+"T23:59:59").getTime()>=agora)return{estado:"liberado",texto:"Liberado até "+fmtData(L.liberadoAte)};
+ if(L.travadoManual)return{estado:"travado",texto:"Travado pelo administrador"};
+ const fim=new Date(L.inicioTeste).getTime()+2*24*60*60*1000;
+ if(agora<fim){const falta=fim-agora,d=Math.floor(falta/86400000),h=Math.floor(falta%86400000/3600000);
+  return{estado:"teste",texto:"Teste grátis: faltam "+(d?d+" dia(s) e ":"")+h+" hora(s)"};}
+ return{estado:"travado",texto:"Teste de 2 dias encerrado"};}
+function telaTravado(){const msg="Olá, Claudinho! Meu MK Fiado travou depois do teste de 2 dias. Quero destravar e assinar.";
+ $("#tela").innerHTML='<div class="card" style="text-align:center;padding:34px 20px"><div style="font-size:54px">🔒</div>'
+ +'<h2 style="font-size:24px">Sistema travado</h2>'
+ +"<p class='suave'>O teste grátis de 2 dias terminou. Seus dados continuam guardados neste aparelho, nada foi apagado.</p>"
+ +"<p class='suave'>Para destravar e continuar usando, fale com o <b>Claudinho</b> no WhatsApp.</p>"
+ +'<div class="linha"><a class="btn principal" href="'+waLink(WHATS_CLAUDINHO,msg)+'" target="_blank" rel="noopener">📲 Falar com o Claudinho no WhatsApp</a></div>'
+ +"<p class='pequeno suave'>(11) 93932-9761 · MK Audiovisual</p></div>";}
 let adminLogado=sessionStorage.getItem("mkfiado_admin")==="1";
 let aba="painel",clienteAberto=null,filaCobranca=[],filaIdx=0;
 function salvar(op){if(op)DB.fila.push({id:uid(),op,em:new Date().toISOString()});localStorage.setItem("mkfiado_v1",JSON.stringify(DB));statusSync();}
@@ -91,7 +108,11 @@ function toast(m){alert(m)}
 function modal(html){$("#modal").innerHTML='<div class="modal" onclick="if(event.target===this)fecharModal()"><div class="caixa">'+html+"</div></div>"}
 function fecharModal(){$("#modal").innerHTML=""}
 function abrirVideo(src,titulo){modal("<h2>"+titulo+'</h2><video src="./'+src+'" controls autoplay playsinline></video><div class="linha"><button onclick="fecharModal()">Fechar</button></div>')}
-function render(){const abas=[["painel","🏠","Painel"],["clientes","👥","Clientes"],["cobrar","📲","Cobrar"]];
+function render(){const lic=estadoLicenca();
+ $("#avisoTeste").textContent=lic.estado==="teste"?"⏳ "+lic.texto+" — depois o sistema trava. Fale com o Claudinho para assinar.":(adminLogado?"🔑 "+lic.texto:"");
+ if(lic.estado==="travado"&&!adminLogado){$("#abas").innerHTML='<button onclick="ir(\'admin\')"><span class="ico">🔐</span>Administrador MK</button>';
+  if(aba==="admin")telaAdmin();else telaTravado();statusSync();return;}
+ const abas=[["painel","🏠","Painel"],["clientes","👥","Clientes"],["cobrar","📲","Cobrar"]];
  if(adminLogado)abas.push(["vender","💰","Vender"],["config","⚙️","Configuração"]);
  abas.push(["admin","🔐",adminLogado?"Admin ✓":"Admin"]);
  $("#abas").innerHTML=abas.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="ir(\''+a[0]+'\')"><span class="ico">'+a[1]+"</span>"+a[2]+"</button>").join("");
@@ -206,7 +227,11 @@ function telaAdmin(){
  if(adminLogado){$("#tela").innerHTML='<div class="card"><h2>Administrador MK</h2>'
  +"<p class='suave'>Você está na área do administrador: valores, planos, pacotes, liberação e configuração ficam só aqui, ocultos para o funcionário.</p>"
  +'<div class="linha"><button onclick="ir(\'vender\')">💰 Planos e liberação</button><button onclick="ir(\'config\')">⚙️ Configuração</button>'
- +'<button onclick="adminLogado=false;sessionStorage.removeItem(\'mkfiado_admin\');ir(\'painel\')">Sair</button></div></div>';return;}
+ +'<button onclick="adminLogado=false;sessionStorage.removeItem(\'mkfiado_admin\');ir(\'painel\')">Sair</button></div>'
+ +'<h3>Trava do sistema</h3><p class="suave">Situação: <b class="gold">'+estadoLicenca().texto+'</b>. Teste grátis de 2 dias da primeira abertura; depois trava tudo até você destravar. O administrador nunca fica trancado e nenhum dado é apagado.</p>'
+ +'<div class="linha"><button onclick="travarAgora()">🔒 Travar agora</button>'
+ +'<button class="principal" onclick="destravarDias(30)">🔓 Destravar 30 dias</button>'
+ +'<button onclick="destravarSemPrazo()">🔓 Destravar sem prazo</button></div></div>';return;}
  const primeiro=!DB.adminHash;
  $("#tela").innerHTML='<div class="card"><h2>'+(primeiro?"Criar acesso do administrador MK":"Administrador MK")+"</h2>"
  +"<p class='suave'>"+(primeiro?"Defina o login e a senha do administrador. Guarde bem: é esse acesso que libera valores, planos e configuração.":"Entre com o login e a senha do administrador.")+"</p>"
@@ -219,6 +244,9 @@ async function entrarAdmin(){const login=$("#adm_login").value.trim().toLowerCas
  if(!DB.adminHash){DB.adminHash=h;salvar("admin");}
  else if(h!==DB.adminHash)return toast("Login ou senha não conferem.");
  adminLogado=true;sessionStorage.setItem("mkfiado_admin","1");ir("vender");}
+function travarAgora(){DB.licenca.travadoManual=true;DB.licenca.semPrazo=false;DB.licenca.liberadoAte="";salvar("trava");toast("Sistema travado. Quem abrir vê a tela para falar com o Claudinho.");render();}
+function destravarDias(d){const f=new Date(Date.now()+d*86400000);DB.licenca.liberadoAte=f.toISOString().slice(0,10);DB.licenca.semPrazo=false;DB.licenca.travadoManual=false;salvar("destrava");toast("Destravado por "+d+" dias, até "+fmtData(DB.licenca.liberadoAte)+".");render();}
+function destravarSemPrazo(){DB.licenca.semPrazo=true;DB.licenca.travadoManual=false;salvar("destrava");toast("Destravado sem prazo.");render();}
 const PLANOS={basico:{nome:"Básico",preco:97,desc:"Cobrança guiada no WhatsApp, fila diária para apertar e enviar."},
  automatico:{nome:"Automático",preco:197,desc:"Cobrança automática com API oficial do WhatsApp, 300 cobranças/mês incluídas.",creditos:300}};
 const PACOTES=[{q:200,p:49.90},{q:500,p:99.90},{q:1000,p:179.90}];
@@ -240,10 +268,10 @@ function telaVender(){if(!adminLogado)return ir("admin");
 function solicitar(tipo,item){DB.pedidos.push({id:uid(),tipo,item,status:"pendente",data:hoje()});salvar("pedido");
  const txt=tipo==="plano"?"Quero assinar o plano "+PLANOS[item].nome+" do MK Fiado ("+BRL(PLANOS[item].preco)+"/mês).":"Quero o pacote de "+item+" cobranças do MK Fiado.";
  if(DB.loja.whats)open(waLink(DB.loja.whats,txt),'_blank');render();}
-function liberarPlano(k){DB.plano=k;if(PLANOS[k].creditos)DB.creditos+=PLANOS[k].creditos;salvar("plano");toast("Plano "+PLANOS[k].nome+" liberado por 30 dias.");render();}
+function liberarPlano(k){DB.plano=k;DB.licenca.travadoManual=false;DB.licenca.liberadoAte=new Date(Date.now()+30*86400000).toISOString().slice(0,10);if(PLANOS[k].creditos)DB.creditos+=PLANOS[k].creditos;salvar("plano");toast("Plano "+PLANOS[k].nome+" liberado por 30 dias.");render();}
 function liberarPacote(q){DB.creditos+=q;salvar("pacote");toast(q+" créditos liberados. Saldo: "+DB.creditos);render();}
 function aprovarPedido(id){const p=DB.pedidos.find(x=>x.id===id);p.status="liberado";
- if(p.tipo==="plano"){DB.plano=p.item;if(PLANOS[p.item].creditos)DB.creditos+=PLANOS[p.item].creditos}else DB.creditos+=+p.item;
+ if(p.tipo==="plano"){DB.plano=p.item;DB.licenca.travadoManual=false;DB.licenca.liberadoAte=new Date(Date.now()+30*86400000).toISOString().slice(0,10);if(PLANOS[p.item].creditos)DB.creditos+=PLANOS[p.item].creditos}else DB.creditos+=+p.item;
  salvar("liberacao");render();}
 function recusarPedido(id){DB.pedidos.find(x=>x.id===id).status="recusado";salvar("pedido");render();}
 function telaConfig(){if(!adminLogado)return ir("admin");const L=DB.loja;
@@ -265,7 +293,7 @@ function salvarLoja(){DB.loja.nome=$("#cf_nome").value.trim();DB.loja.responsave
  DB.loja.whats=$("#cf_whats").value.trim();DB.loja.pix=$("#cf_pix").value.trim();salvar("loja");toast("Loja salva.");render();}
 function exportarBackup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="backup-mk-fiado.json";a.click();}
 function importarBackup(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{DB=JSON.parse(t);salvar();render();toast("Backup importado.")}catch(e){toast("Arquivo inválido.")}});}
-function popupDiario(){const slot=hoje()+"-"+(new Date().getHours()<13?"manha":"tarde");
+function popupDiario(){if(estadoLicenca().estado==="travado"&&!adminLogado)return;const slot=hoje()+"-"+(new Date().getHours()<13?"manha":"tarde");
  if(DB.ultimoPopup===slot)return;const fila=filaDoDia();if(!fila.length)return;
  DB.ultimoPopup=slot;salvar();
  modal("<h2>📲 Cobranças de hoje</h2><p class='suave'>"+fila.length+" cliente(s) vencido(s) sem posição. Aperte para enviar no WhatsApp, um por um.</p>"

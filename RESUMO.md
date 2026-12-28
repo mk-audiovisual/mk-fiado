@@ -1,6 +1,10 @@
-# MK Fiado v1.0 — pacote de publicação
-Subir TODOS os arquivos desta pasta na raiz do repositório novo `mk-fiado` (conta mk-audiovisual), branch main.
-Depois: Settings → Pages → Deploy from branch main / (root) → Custom domain: fiado.mkaudiovisualoficial.com.br → Enforce HTTPS quando o certificado sair.
-Registro.br: CNAME `fiado` → `mk-audiovisual.github.io`.
-Conteúdo: index.html, manifest.webmanifest, sw.js, CNAME, icon-192.png, icon-512.png, icon.svg, apresentacao.mp4, tutorial.mp4.
+# MK Fiado — pacote de publicação (atualização trava 2 dias + apresentação separada)
+Repositório mk-audiovisual/mk-fiado, branch main, domínio fiado.mkaudiovisualoficial.com.br.
+Atualizar: index.html, sw.js e a pasta apresentacao/index.html na raiz do repositório.
+- Sistema: só Aprenda comigo em vídeo dentro; Apresentação saiu de dentro.
+- Teste grátis de 2 dias da primeira abertura, com aviso de quanto falta; depois trava tudo
+  mostrando "Sistema travado" com botão WhatsApp do Claudinho (11) 93932-9761. Dados não são apagados.
+- Administrador MK nunca fica trancado: travar agora, destravar 30 dias ou sem prazo;
+  liberar plano destrava por 30 dias.
+- Apresentação de venda separada em /apresentacao/ (vídeo, planos, pacotes, teste 2 dias, WhatsApp MK).
 Dados: locais no aparelho (offline + fila local + backup exportável); sem sincronização entre aparelhos nesta versão.

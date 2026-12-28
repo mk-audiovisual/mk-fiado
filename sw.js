@@ -1,4 +1,4 @@
-const CACHE="mk-fiado-v4";
+const CACHE="mk-fiado-v5";
 const ARQUIVOS=["./","index.html","manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","tutorial.mp4"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ARQUIVOS.map(a=>c.add(a)))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

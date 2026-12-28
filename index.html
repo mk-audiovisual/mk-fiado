@@ -26,6 +26,9 @@ input,select,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line)
 button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#222;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit}
 button.principal{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;border:0}
 button.mini{padding:7px 11px;font-size:13px;border-radius:999px}button:disabled{opacity:.45}
+button.recebi{background:linear-gradient(180deg,#2ee06f,#16a34a);color:#04150a;border:0;box-shadow:0 10px 24px rgba(34,197,94,.28)}
+button.recebi-grande{width:100%;padding:17px 18px;font-size:18px;border-radius:16px;margin-top:14px}
+button.editar{border-color:var(--gold);color:var(--gold2)}
 .linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.linha>*{flex:1}
 nav.abas{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.97);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 nav.abas button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:9px 2px;border-radius:0;flex-direction:column;gap:2px}
@@ -189,11 +192,12 @@ function telaPainel(){const dev=devedores(),total=dev.reduce((s,x)=>s+x.saldo,0)
  +'<div class="kpi"><span>Vence hoje</span><b>'+BRL(venceHoje)+'</b></div>'
  +'<div class="kpi"><span>Clientes vencidos</span><b class="'+(venc.length?"erro":"ok")+'">'+venc.length+'</b></div>'
  +'<div class="kpi"><span>Recebido no mês</span><b class="ok">'+BRL(recMes)+'</b></div></div>'
+ +'<button class="recebi recebi-grande" onclick="recebiPainel()" '+(dev.length?"":"disabled")+'>💵 Recebi / Dar baixa</button>'
  +'<div class="linha"><button class="principal" onclick="ir(\'cobrar\')">📲 Cobrar vencidos ('+venc.filter(x=>!pausado(x.c)).length+')</button><button onclick="ir(\'clientes\')">➕ Novo fiado</button></div></div>'
  +'<div class="card"><h2>Maiores devedores</h2>'+(dev.sort((a,b)=>b.saldo-a.saldo).slice(0,8).map(x=>
  '<div class="item"><b>'+esc(x.c.nome)+"</b> "+(x.venc?'<span class="etiqueta erro">vencido</span>':"")+" "+(pausado(x.c)?'<span class="etiqueta gold">prometeu '+fmtData(x.c.posicaoAte)+"</span>":"")
  +'<div class="suave pequeno">Saldo '+BRL(x.saldo)+" · cobranças hoje: "+cobrancasHoje(x.c)+"/2</div>"
- +'<div class="acoes"><button class="mini" onclick="abrirCliente(\''+x.c.id+'\')">Abrir</button><button class="mini" onclick="cobrarUm(\''+x.c.id+'\')">Cobrar no WhatsApp</button></div></div>').join("")||'<p class="suave">Nenhum fiado em aberto. 🎉</p>')+"</div>";}
+ +'<div class="acoes"><button class="mini recebi" onclick="baixaCliente(\''+x.c.id+'\')">💵 Recebi / Dar baixa</button><button class="mini" onclick="abrirCliente(\''+x.c.id+'\')">Abrir</button><button class="mini" onclick="cobrarUm(\''+x.c.id+'\')">Cobrar no WhatsApp</button></div></div>').join("")||'<p class="suave">Nenhum fiado em aberto. 🎉</p>')+"</div>";}
 function telaClientes(){if(clienteAberto)return telaCliente(clienteAberto);
  $("#tela").innerHTML='<div class="card"><h2>Clientes</h2><input id="busca" placeholder="Buscar por nome ou WhatsApp" oninput="listaClientes()"><div id="listaCli" style="margin-top:12px"></div></div>'
  +'<div class="card"><h2>Novo cliente</h2><label>Nome</label><input id="nc_nome"><label>WhatsApp (com DDD)</label><input id="nc_whats" inputmode="tel">'
@@ -212,6 +216,7 @@ function telaCliente(id){const c=cliente(id);if(!c)return ir("clientes");
  $("#tela").innerHTML='<div class="card"><button class="mini" onclick="clienteAberto=null;render()">← Clientes</button>'
  +'<h2 style="margin-top:10px">'+esc(c.nome)+'</h2><p class="suave">'+esc(c.whats)+' · Saldo <b class="gold">'+BRL(saldoCliente(id))+"</b>"
  +(pausado(c)?'<br><span class="etiqueta gold">Deu posição — prometeu pagar até '+fmtData(c.posicaoAte)+" (cobrança pausada)</span>":"")+"</p>"
+  +(saldoCliente(id)>0.004?'<button class="recebi recebi-grande" onclick="baixaCliente(\''+id+'\')">💵 Recebi / Dar baixa</button>':"")
  +'<div class="linha"><button onclick="cobrarUm(\''+id+'\')">📲 Cobrar agora</button><button onclick="marcarPosicao(\''+id+'\')">✋ Cliente deu posição</button></div></div>'
  +'<div class="card"><h2>Lançar fiado</h2><label>Descrição</label><input id="lf_desc" placeholder="Ex.: compra no balcão">'
  +'<div class="grade"><div><label>Valor (R$)</label><input id="lf_valor" inputmode="decimal"></div>'
@@ -221,17 +226,53 @@ function telaCliente(id){const c=cliente(id);if(!c)return ir("clientes");
  +(s<=0.004?'<span class="etiqueta ok">quitado</span>':vencido(l)?'<span class="etiqueta erro">vencido</span>':'<span class="etiqueta gold">em aberto</span>')
  +'<div class="suave pequeno">'+fmtData(l.data)+" · vence "+fmtData(l.vencimento)+" · total "+BRL(l.valor)+" · pago "+BRL(pagoDe(l))+" · <b>falta "+BRL(s)+"</b></div>"
  +DB.pagamentos.filter(p=>p.lancamentoId===l.id).map(p=>'<div class="suave pequeno">💵 '+fmtData(p.data)+" — "+BRL(p.valor)+" via "+esc(p.forma)+' <button class="mini" onclick="recibo(\''+p.id+'\')">Recibo PDF</button></div>').join("")
- +(s>0.004?'<div class="acoes"><button class="mini principal" onclick="darBaixa(\''+l.id+'\')">Dar baixa / registrar pagamento</button></div>':"")+"</div>"}).join("")||'<p class="suave">Sem lançamentos.</p>')+"</div>";}
+ +'<div class="acoes">'+(s>0.004?'<button class="mini recebi" onclick="darBaixa(\''+l.id+'\')">💵 Recebi / Dar baixa</button>':"")+'<button class="mini editar" onclick="editarLancamento(\''+l.id+'\')">✏️ Editar valor / vencimento</button></div></div>'}).join("")||'<p class="suave">Sem lançamentos.</p>')+"</div>";}
 function lancarFiado(id){const v=parseFloat(($("#lf_valor").value||"").replace(",","."));
  if(!v||v<=0)return toast("Informe o valor.");
  DB.lancamentos.push({id:uid(),clienteId:id,descricao:$("#lf_desc").value.trim(),valor:v,data:hoje(),vencimento:$("#lf_venc").value||hoje()});salvar("fiado");render();}
+
+function lancsAbertos(id){return lancsDe(id).filter(l=>saldoLanc(l)>0.004)}
+function recebiPainel(){const dev=devedores().sort((a,b)=>b.saldo-a.saldo);
+ if(!dev.length)return toast("Nenhum fiado em aberto para dar baixa.");
+ if(dev.length===1)return baixaCliente(dev[0].c.id);
+ modal("<h2>💵 Recebi / Dar baixa</h2><p class='suave'>Quem pagou? Toque no cliente para registrar o pagamento e gerar o recibo.</p>"
+ +dev.map(x=>'<div class="item"><b>'+esc(x.c.nome)+'</b>'+(x.venc?' <span class="etiqueta erro">vencido</span>':"")
+ +'<div class="suave pequeno">Saldo '+BRL(x.saldo)+'</div>'
+ +'<button class="recebi recebi-grande" onclick="baixaCliente(\''+x.c.id+'\')">💵 Recebi deste cliente</button></div>').join("")
+ +'<div class="linha"><button onclick="fecharModal()">Cancelar</button></div>');}
+function baixaCliente(id){const abertos=lancsAbertos(id);
+ if(!abertos.length)return toast("Este cliente não tem fiado em aberto.");
+ if(abertos.length===1)return darBaixa(abertos[0].id);
+ const c=cliente(id);
+ modal("<h2>💵 Recebi / Dar baixa</h2><p class='suave'>"+esc(c?c.nome:"Cliente")+" tem "+abertos.length+" fiados em aberto. Toque no que foi pago:</p>"
+ +abertos.map(l=>'<div class="item"><b>'+esc(l.descricao||"Fiado")+'</b>'
+ +'<div class="suave pequeno">'+fmtData(l.data)+" · vence "+fmtData(l.vencimento)+" · falta <b>"+BRL(saldoLanc(l))+"</b></div>"
+ +'<button class="recebi recebi-grande" onclick="darBaixa(\''+l.id+'\')">💵 Dar baixa neste</button></div>').join("")
+ +'<div class="linha"><button onclick="fecharModal()">Cancelar</button></div>');}
+function editarLancamento(lancId){const l=DB.lancamentos.find(x=>x.id===lancId);if(!l)return;
+ const pago=pagoDe(l),c=cliente(l.clienteId);
+ modal("<h2>✏️ Editar fiado</h2><p class='suave'>Errou o valor ou a data? Corrija aqui"+(c?" — cliente <b>"+esc(c.nome)+"</b>":"")+". Pagamentos e recibos já feitos continuam guardados.</p>"
+ +(pago>0.004?"<p class='pequeno gold'>Já foi pago "+BRL(pago)+" neste fiado, então o valor não pode ficar menor que isso.</p>":"")
+ +'<label>Descrição</label><input id="ed_desc" value="'+esc(l.descricao||"")+'">'
+ +'<div class="grade"><div><label>Valor (R$)</label><input id="ed_valor" inputmode="decimal" value="'+(+l.valor).toFixed(2).replace(".",",")+'"></div>'
+ +'<div><label>Vencimento</label><input id="ed_venc" type="date" value="'+(l.vencimento||hoje())+'"></div></div>'
+ +'<label>Data da compra</label><input id="ed_data" type="date" value="'+(l.data||hoje())+'">'
+ +'<div class="linha"><button onclick="fecharModal()">Cancelar</button><button class="principal" onclick="confirmarEdicao(\''+lancId+'\')">Salvar correção</button></div>');}
+function confirmarEdicao(lancId){const l=DB.lancamentos.find(x=>x.id===lancId);if(!l)return;
+ const v=parseFloat(($("#ed_valor").value||"").replace(/\./g,"").replace(",","."));
+ if(!v||v<=0)return toast("Informe o valor certo do fiado.");
+ const pago=pagoDe(l);
+ if(v<pago-0.004)return toast("Já foi pago "+BRL(pago)+" neste fiado. O valor não pode ficar menor que o já pago.");
+ l.descricao=$("#ed_desc").value.trim();l.valor=v;l.vencimento=$("#ed_venc").value||l.vencimento;l.data=$("#ed_data").value||l.data;
+ salvar("editar-fiado");fecharModal();render();toast("Fiado corrigido: "+BRL(l.valor)+", vence "+fmtData(l.vencimento)+".");}
 function darBaixa(lancId){const l=DB.lancamentos.find(x=>x.id===lancId),s=saldoLanc(l);
- modal("<h2>Registrar pagamento</h2><p class='suave'>Falta "+BRL(s)+". Pagou tudo, zera; pagou parte, diminui o saldo.</p>"
+ const _c=cliente(l.clienteId);modal("<h2>💵 Recebi / Dar baixa</h2><p class='suave'>"+(_c?"<b>"+esc(_c.nome)+"</b> · ":"")+esc(l.descricao||"Fiado")+". Falta "+BRL(s)+". Pagou tudo, zera; pagou parte, diminui o saldo.</p>"
  +'<label>Valor pago (R$)</label><input id="pg_valor" inputmode="decimal" value="'+s.toFixed(2).replace(".",",")+'">'
  +'<label>Forma</label><select id="pg_forma"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>'
  +'<div class="linha"><button onclick="fecharModal()">Cancelar</button><button class="principal" onclick="confirmarBaixa(\''+lancId+'\')">Confirmar e gerar recibo</button></div>');}
-function confirmarBaixa(lancId){const v=parseFloat(($("#pg_valor").value||"").replace(",","."));
+function confirmarBaixa(lancId){const v=parseFloat(($("#pg_valor").value||"").replace(/\./g,"").replace(",","."));
  if(!v||v<=0)return toast("Informe o valor pago.");
+ const _l=DB.lancamentos.find(x=>x.id===lancId);if(_l&&v>saldoLanc(_l)+0.004)return toast("O valor pago é maior que o que falta ("+BRL(saldoLanc(_l))+"). Confira o valor.");
  const p={id:uid(),lancamentoId:lancId,valor:v,forma:$("#pg_forma").value,data:hoje(),numero:++DB.reciboSeq};
  DB.pagamentos.push(p);salvar("pagamento");fecharModal();render();recibo(p.id);}
 function marcarPosicao(id){modal("<h2>Cliente deu posição</h2><p class='suave'>A cobrança diária para até a data prometida. Se não pagar, volta sozinha.</p>"
@@ -249,12 +290,14 @@ function telaCobrar(){const fila=filaDoDia();
  +'<div class="linha"><button class="principal" onclick="iniciarFila()" '+(fila.length?"":"disabled")+">📲 Cobrar vencidos ("+fila.length+')</button></div><div id="filaArea" style="margin-top:14px"></div></div>'
  +'<div class="card"><h2>Na fila de hoje</h2>'+(fila.map(x=>'<div class="item"><b>'+esc(x.c.nome)+'</b> <span class="etiqueta erro">vencido</span>'
  +'<div class="suave pequeno">Saldo '+BRL(x.saldo)+" · cobranças hoje "+cobrancasHoje(x.c)+"/2 · total já cobradas: "+DB.cobrancas.filter(k=>k.clienteId===x.c.id).length+"</div>"
+ +'<button class="recebi recebi-grande" onclick="baixaCliente(\''+x.c.id+'\')">💵 Recebi / Dar baixa</button>'
  +'<div class="acoes"><button class="mini" onclick="cobrarUm(\''+x.c.id+'\')">Cobrar agora</button><button class="mini" onclick="marcarPosicao(\''+x.c.id+'\')">Deu posição</button></div></div>').join("")||'<p class="suave">Ninguém para cobrar agora. 🎉</p>')+"</div>";}
 function iniciarFila(){filaCobranca=filaDoDia().map(x=>x.c.id);filaIdx=0;mostrarFila();}
 function mostrarFila(){const area=$("#filaArea");if(!area)return;
  if(filaIdx>=filaCobranca.length){area.innerHTML='<p class="ok"><b>Fila concluída.</b> Todos os vencidos de agora foram cobrados.</p>';return;}
  const c=cliente(filaCobranca[filaIdx]);
  area.innerHTML='<div class="item"><b>'+(filaIdx+1)+" de "+filaCobranca.length+" — "+esc(c.nome)+'</b><div class="suave pequeno">Saldo '+BRL(saldoCliente(c.id))+"</div>"
+ +'<button class="recebi recebi-grande" onclick="baixaCliente(\''+c.id+'\')">💵 Recebi / Dar baixa</button>'
  +'<div class="acoes"><button class="mini principal" onclick="filaEnviar()">Abrir WhatsApp e enviar</button><button class="mini" onclick="filaIdx++;mostrarFila()">Pular</button></div></div>';}
 function filaEnviar(){const c=cliente(filaCobranca[filaIdx]);registrarCobranca(c);open(waLink(c.whats,msgCobranca(c,saldoCliente(c.id))),'_blank');filaIdx++;mostrarFila();}
 function extenso(v){const u=["","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"],d=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"],c=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];

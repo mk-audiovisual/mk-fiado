@@ -70,13 +70,19 @@ const fmtData=d=>d?d.split("-").reverse().join("/"):"—";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let DB;try{DB=JSON.parse(localStorage.getItem("mkfiado_v1"))||null}catch(e){DB=null}
-if(!DB)DB={loja:{nome:"",responsavel:"",whats:"",pix:"",logo:""},clientes:[],lancamentos:[],pagamentos:[],cobrancas:[],pedidos:[],plano:null,creditos:0,adminHash:"",fila:[],reciboSeq:0,ultimoPopup:"",licenca:null};
-if(!DB.licenca)DB.licenca={inicioTeste:new Date().toISOString(),liberadoAte:"",semPrazo:false,travadoManual:false};
+if(!DB)DB={loja:{nome:"",responsavel:"",whats:"",pix:"",logo:"",horaManha:"09:00",horaTarde:"17:00"},cadastroFeito:false,cadastroReaberto:false,api:{status:"preparada, ainda não ativada",numero:"",contaId:"",numeroId:"",modelo:"",obs:""},clientes:[],lancamentos:[],pagamentos:[],cobrancas:[],pedidos:[],plano:null,creditos:0,adminHash:"",fila:[],reciboSeq:0,ultimoPopup:"",licenca:null};
+DB.loja=Object.assign({nome:"",responsavel:"",whats:"",pix:"",logo:"",horaManha:"09:00",horaTarde:"17:00"},DB.loja||{});
+if(DB.cadastroFeito===undefined)DB.cadastroFeito=!!DB.loja.nome;
+if(DB.cadastroReaberto===undefined)DB.cadastroReaberto=false;
+DB.api=Object.assign({status:"preparada, ainda não ativada",numero:"",contaId:"",numeroId:"",modelo:"",obs:""},DB.api||{});
+if(!DB.licenca)DB.licenca={inicioTeste:DB.cadastroFeito?new Date().toISOString():"",liberadoAte:"",semPrazo:false,travadoManual:false};
 const WHATS_CLAUDINHO="5511939329761";
 function estadoLicenca(){const L=DB.licenca,agora=Date.now();
+ if(!DB.cadastroFeito)return{estado:"cadastro",texto:"Primeiro cadastro da loja pendente"};
  if(L.semPrazo)return{estado:"liberado",texto:"Liberado sem prazo"};
  if(L.liberadoAte&&new Date(L.liberadoAte+"T23:59:59").getTime()>=agora)return{estado:"liberado",texto:"Liberado até "+fmtData(L.liberadoAte)};
  if(L.travadoManual)return{estado:"travado",texto:"Travado pelo administrador"};
+ if(!L.inicioTeste)return{estado:"teste",texto:"Teste grátis de 2 dias"};
  const fim=new Date(L.inicioTeste).getTime()+2*24*60*60*1000;
  if(agora<fim){const falta=fim-agora,d=Math.floor(falta/86400000),h=Math.floor(falta%86400000/3600000);
   return{estado:"teste",texto:"Teste grátis: faltam "+(d?d+" dia(s) e ":"")+h+" hora(s)"};}
@@ -86,7 +92,7 @@ function telaTravado(){const msg="Olá, Claudinho! Meu MK Fiado travou depois do
  +'<h2 style="font-size:24px">Sistema travado</h2>'
  +"<p class='suave'>O teste grátis de 2 dias terminou. Seus dados continuam guardados neste aparelho, nada foi apagado.</p>"
  +"<p class='suave'>Para destravar e continuar usando, fale com o <b>Claudinho</b> no WhatsApp.</p>"
- +'<div class="linha"><a class="btn principal" href="'+waLink(WHATS_CLAUDINHO,msg)+'" target="_blank" rel="noopener">📲 Falar com o Claudinho no WhatsApp</a></div>'
+ +'<div class="linha"><a class="btn principal" href="'+waLink(WHATS_CLAUDINHO,msg)+'" target="_blank" rel="noopener">📲 Falar com o Claudinho no WhatsApp</a><button onclick="ir(\'mensalidades\')">💰 Ver mensalidades</button></div>'
  +"<p class='pequeno suave'>(11) 93932-9761 · MK Audiovisual</p></div>";}
 let adminLogado=sessionStorage.getItem("mkfiado_admin")==="1";
 let aba="painel",clienteAberto=null,filaCobranca=[],filaIdx=0;
@@ -109,19 +115,24 @@ function modal(html){$("#modal").innerHTML='<div class="modal" onclick="if(event
 function fecharModal(){$("#modal").innerHTML=""}
 function abrirVideo(src,titulo){modal("<h2>"+titulo+'</h2><video src="./'+src+'" controls autoplay playsinline></video><div class="linha"><button onclick="fecharModal()">Fechar</button></div>')}
 function render(){const lic=estadoLicenca();
- $("#avisoTeste").textContent=lic.estado==="teste"?"⏳ "+lic.texto+" — depois o sistema trava. Fale com o Claudinho para assinar.":(adminLogado?"🔑 "+lic.texto:"");
- if(lic.estado==="travado"&&!adminLogado){$("#abas").innerHTML='<button onclick="ir(\'admin\')"><span class="ico">🔐</span>Administrador MK</button>';
-  if(aba==="admin")telaAdmin();else telaTravado();statusSync();return;}
- const abas=[["painel","🏠","Painel"],["clientes","👥","Clientes"],["cobrar","📲","Cobrar"]];
- if(adminLogado)abas.push(["vender","💰","Vender"],["config","⚙️","Configuração"]);
+ $("#avisoTeste").textContent=lic.estado==="teste"?"⏳ "+lic.texto+" — depois o sistema trava. Veja as mensalidades para assinar.":(adminLogado?"🔑 "+lic.texto:"");
+ const montarAbas=abas=>{$("#abas").innerHTML=abas.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="ir(\''+a[0]+'\')"><span class="ico">'+a[1]+"</span>"+a[2]+"</button>").join("");};
+ if((!DB.cadastroFeito||DB.cadastroReaberto)&&!adminLogado){
+  montarAbas([["cadastro","🏪","Cadastro"],["mensalidades","💰","Mensalidades"],["admin","🔐","Admin"]]);
+  if(aba==="admin")telaAdmin();else if(aba==="mensalidades")telaMensalidades();else telaCadastro();statusSync();return;}
+ if(lic.estado==="travado"&&!adminLogado){
+  montarAbas([["mensalidades","💰","Mensalidades"],["admin","🔐","Administrador MK"]]);
+  if(aba==="admin")telaAdmin();else if(aba==="mensalidades")telaMensalidades();else telaTravado();statusSync();return;}
+ const abas=[["painel","🏠","Painel"],["clientes","👥","Clientes"],["cobrar","📲","Cobrar"],["mensalidades","💰","Mensalidades"]];
+ if(adminLogado)abas.push(["vender","🧾","Liberação"],["config","⚙️","Configuração"]);
  abas.push(["admin","🔐",adminLogado?"Admin ✓":"Admin"]);
- $("#abas").innerHTML=abas.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="ir(\''+a[0]+'\')"><span class="ico">'+a[1]+"</span>"+a[2]+"</button>").join("");
- ({painel:telaPainel,clientes:telaClientes,cobrar:telaCobrar,vender:telaVender,config:telaConfig,admin:telaAdmin}[aba]||telaPainel)();statusSync();}
+ montarAbas(abas);
+ ({painel:telaPainel,clientes:telaClientes,cobrar:telaCobrar,mensalidades:telaMensalidades,vender:telaVender,config:telaConfig,admin:telaAdmin,cadastro:telaCadastro}[aba]||telaPainel)();statusSync();}
 function ir(a){aba=a;clienteAberto=null;render();scrollTo(0,0)}
 function telaPainel(){const dev=devedores(),total=dev.reduce((s,x)=>s+x.saldo,0),venc=dev.filter(x=>x.venc);
  const venceHoje=DB.lancamentos.filter(l=>saldoLanc(l)>0.004&&l.vencimento===hoje()).reduce((s,l)=>s+saldoLanc(l),0);
  const mes=hoje().slice(0,7),recMes=DB.pagamentos.filter(p=>p.data.startsWith(mes)).reduce((s,p)=>s+ +p.valor,0);
- $("#tela").innerHTML=(!DB.loja.nome?'<div class="card"><h2>Bem-vindo ao MK Fiado</h2><p class="suave">Primeiro cadastre a loja na área do administrador (🔐 Admin). Depois é só cadastrar cliente, lançar o fiado e cobrar no WhatsApp.</p></div>':"")
+ $("#tela").innerHTML=(!DB.loja.nome?'<div class="card"><h2>Bem-vindo ao MK Fiado</h2><p class="suave">Faça o primeiro cadastro da sua loja para começar o teste grátis de 2 dias.</p></div>':"")
  +'<div class="card"><h2>Painel</h2><div class="kpis">'
  +'<div class="kpi"><span>Total a receber</span><b>'+BRL(total)+'</b></div>'
  +'<div class="kpi"><span>Vence hoje</span><b>'+BRL(venceHoje)+'</b></div>'
@@ -223,12 +234,49 @@ function baixarReciboPDF(id){const a=document.createElement("a");a.href=URL.crea
 async function compartilharRecibo(id){const f=new File([pdfRecibo(id)],"recibo-mk-fiado.pdf",{type:"application/pdf"});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Recibo"})}catch(e){}}else baixarReciboPDF(id);}
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+
+let logoTemp="";
+function telaCadastro(){const L=DB.loja,corrigindo=DB.cadastroReaberto;
+ $("#tela").innerHTML='<div class="card"><h2>'+(corrigindo?"Corrigir cadastro da loja":"Primeiro cadastro da sua loja")+'</h2>'
+ +"<p class='suave'>"+(corrigindo?"A Administração MK reabriu o cadastro para corrigir. Ao concluir, as configurações travam de novo.":"Cadastre a sua loja para começar o <b>teste grátis de 2 dias</b>. Depois de concluir, as configurações ficam travadas e só a Administração MK altera.")+"</p>"
+ +((logoTemp||L.logo)?'<img src="'+(logoTemp||L.logo)+'" style="width:84px;height:84px;border-radius:14px;object-fit:cover">':"")
+ +'<label>Ícone / logo da loja (aparece no recibo)</label><input type="file" accept="image/*" onchange="lerLogoCadastro(this)">'
+ +'<label>Nome da loja *</label><input id="cd_nome" value="'+esc(L.nome)+'" placeholder="Ex.: Casa 7&amp;7">'
+ +'<label>Responsável *</label><input id="cd_resp" value="'+esc(L.responsavel)+'" placeholder="Nome de quem responde pela loja">'
+ +'<label>WhatsApp da loja (com DDD) *</label><input id="cd_whats" inputmode="tel" value="'+esc(L.whats)+'" placeholder="(11) 99999-9999">'
+ +'<label>Chave Pix (para receber o fiado)</label><input id="cd_pix" value="'+esc(L.pix)+'">'
+ +'<div class="grade"><div><label>Cobrança da manhã</label><input id="cd_manha" type="time" value="'+esc(L.horaManha||"09:00")+'"></div>'
+ +'<div><label>Cobrança da tarde</label><input id="cd_tarde" type="time" value="'+esc(L.horaTarde||"17:00")+'"></div></div>'
+ +'<div class="linha"><button class="principal" onclick="concluirCadastro()">'+(corrigindo?"Concluir correção":"Concluir cadastro e começar o teste")+'</button></div>'
+ +"<p class='pequeno suave'>Teste de 2 dias sem cartão. Depois, para continuar, escolha uma mensalidade e fale com o Claudinho.</p></div>";}
+function lerLogoCadastro(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logoTemp=r.result;render()};r.readAsDataURL(f);}
+function concluirCadastro(){const nome=$("#cd_nome").value.trim(),resp=$("#cd_resp").value.trim(),whats=$("#cd_whats").value.trim();
+ if(!nome||!resp||!whats)return toast("Preencha nome da loja, responsável e WhatsApp.");
+ DB.loja.nome=nome;DB.loja.responsavel=resp;DB.loja.whats=whats;DB.loja.pix=$("#cd_pix").value.trim();
+ DB.loja.horaManha=$("#cd_manha").value||"09:00";DB.loja.horaTarde=$("#cd_tarde").value||"17:00";
+ if(logoTemp)DB.loja.logo=logoTemp;logoTemp="";
+ const primeiro=!DB.cadastroFeito;DB.cadastroFeito=true;DB.cadastroReaberto=false;
+ if(primeiro||!DB.licenca.inicioTeste)DB.licenca.inicioTeste=new Date().toISOString();
+ salvar("cadastro");aba="painel";toast(primeiro?"Cadastro concluído! Teste grátis de 2 dias iniciado. Configurações travadas.":"Cadastro corrigido e travado de novo.");render();setTimeout(popupDiario,600);}
+function telaMensalidades(){const lic=estadoLicenca();
+ $("#tela").innerHTML='<div class="card"><h2>Mensalidades</h2>'
+ +"<p class='suave'>"+(lic.estado==="travado"?"O teste terminou e o sistema travou. Escolha um plano para destravar e continuar usando — seus dados continuam guardados.":lic.estado==="teste"?"Você está no teste grátis de 2 dias. Escolha um plano para continuar depois do teste, sem travar.":"Escolha um plano oficial do MK Fiado. O pedido fica registrado e a MK libera para você.")+"</p>"
+ +(DB.plano?"<p>Plano atual: <b class='gold'>"+PLANOS[DB.plano].nome+"</b></p>":"")
+ +Object.entries(PLANOS).map(([k,p])=>'<div class="item"><b>'+p.nome+" — "+BRL(p.preco)+'/mês</b><div class="suave pequeno">'+p.desc+"</div>"
+ +'<div class="acoes"><button class="mini principal" onclick="solicitar(\'plano\',\''+k+'\')">Quero este plano</button></div></div>').join("")
+ +"<h3>Pacotes extras de cobrança</h3>"
+ +PACOTES.map(p=>'<div class="item"><b>'+p.q+" cobranças — "+BRL(p.p)+"</b>"
+ +'<div class="acoes"><button class="mini" onclick="solicitar(\'pacote\',\''+p.q+'\')">Quero este pacote</button></div></div>').join("")
+ +"<p class='pequeno suave'>Ao tocar, o pedido fica registrado no sistema e abre o WhatsApp do Claudinho com a mensagem pronta. A liberação é feita pela MK.</p></div>";}
 function telaAdmin(){
  if(adminLogado){$("#tela").innerHTML='<div class="card"><h2>Administrador MK</h2>'
  +"<p class='suave'>Você está na área do administrador: valores, planos, pacotes, liberação e configuração ficam só aqui, ocultos para o funcionário.</p>"
  +'<div class="linha"><button onclick="ir(\'vender\')">💰 Planos e liberação</button><button onclick="ir(\'config\')">⚙️ Configuração</button>'
  +'<button onclick="adminLogado=false;sessionStorage.removeItem(\'mkfiado_admin\');ir(\'painel\')">Sair</button></div>'
  +'<h3>Trava do sistema</h3><p class="suave">Situação: <b class="gold">'+estadoLicenca().texto+'</b>. Teste grátis de 2 dias da primeira abertura; depois trava tudo até você destravar. O administrador nunca fica trancado e nenhum dado é apagado.</p>'
+ +'<h3>Cadastro da loja</h3><p class="suave">Loja: <b class="gold">'+esc(DB.loja.nome||"não cadastrada")+'</b> · cadastro '+(DB.cadastroFeito?"concluído e configurações travadas para o cliente":"pendente")+(DB.cadastroReaberto?" · <b>reaberto para corrigir</b>":"")+'. Só a Administração MK altera as configurações.</p>'
+ +'<div class="linha"><button onclick="reabrirCadastro()">✏️ Reabrir cadastro para corrigir</button><button onclick="ir(\'config\')">⚙️ Configuração e API</button></div>'
+ +'<h3>API oficial do WhatsApp (só administrador)</h3><p class="suave">Situação: <b class="gold">'+esc(DB.api.status)+'</b>'+(DB.api.numero?" · número "+esc(DB.api.numero):"")+(DB.api.modelo?" · modelo "+esc(DB.api.modelo):"")+'. Estas informações ficam só aqui dentro; o cliente não vê nada da API.</p>'
  +'<div class="linha"><button onclick="travarAgora()">🔒 Travar agora</button>'
  +'<button class="principal" onclick="destravarDias(30)">🔓 Destravar 30 dias</button>'
  +'<button onclick="destravarSemPrazo()">🔓 Destravar sem prazo</button></div></div>';return;}
@@ -244,11 +292,12 @@ async function entrarAdmin(){const login=$("#adm_login").value.trim().toLowerCas
  if(!DB.adminHash){DB.adminHash=h;salvar("admin");}
  else if(h!==DB.adminHash)return toast("Login ou senha não conferem.");
  adminLogado=true;sessionStorage.setItem("mkfiado_admin","1");ir("vender");}
+function reabrirCadastro(){DB.cadastroReaberto=true;salvar("reabrir-cadastro");toast("Cadastro reaberto. O cliente corrige na tela de cadastro e, ao concluir, trava de novo.");render();}
 function travarAgora(){DB.licenca.travadoManual=true;DB.licenca.semPrazo=false;DB.licenca.liberadoAte="";salvar("trava");toast("Sistema travado. Quem abrir vê a tela para falar com o Claudinho.");render();}
 function destravarDias(d){const f=new Date(Date.now()+d*86400000);DB.licenca.liberadoAte=f.toISOString().slice(0,10);DB.licenca.semPrazo=false;DB.licenca.travadoManual=false;salvar("destrava");toast("Destravado por "+d+" dias, até "+fmtData(DB.licenca.liberadoAte)+".");render();}
 function destravarSemPrazo(){DB.licenca.semPrazo=true;DB.licenca.travadoManual=false;salvar("destrava");toast("Destravado sem prazo.");render();}
 const PLANOS={basico:{nome:"Básico",preco:97,desc:"Cobrança guiada no WhatsApp, fila diária para apertar e enviar."},
- automatico:{nome:"Automático",preco:197,desc:"Cobrança automática com API oficial do WhatsApp, 300 cobranças/mês incluídas.",creditos:300}};
+ automatico:{nome:"Automático",preco:197,desc:"Cobrança automática no WhatsApp, 300 cobranças/mês incluídas.",creditos:300}};
 const PACOTES=[{q:200,p:49.90},{q:500,p:99.90},{q:1000,p:179.90}];
 function telaVender(){if(!adminLogado)return ir("admin");
  $("#tela").innerHTML='<div class="card"><h2>Planos (só administrador)</h2>'
@@ -267,7 +316,7 @@ function telaVender(){if(!adminLogado)return ir("admin");
  +'<button class="mini" onclick="recusarPedido(\''+p.id+'\')">Recusar</button></div></div>').join("")||'<p class="suave">Nenhum pedido pendente.</p>')+"</div>";}
 function solicitar(tipo,item){DB.pedidos.push({id:uid(),tipo,item,status:"pendente",data:hoje()});salvar("pedido");
  const txt=tipo==="plano"?"Quero assinar o plano "+PLANOS[item].nome+" do MK Fiado ("+BRL(PLANOS[item].preco)+"/mês).":"Quero o pacote de "+item+" cobranças do MK Fiado.";
- if(DB.loja.whats)open(waLink(DB.loja.whats,txt),'_blank');render();}
+ open(waLink(WHATS_CLAUDINHO,"Olá, Claudinho! Sou da loja "+(DB.loja.nome||"")+". "+txt),'_blank');render();}
 function liberarPlano(k){DB.plano=k;DB.licenca.travadoManual=false;DB.licenca.liberadoAte=new Date(Date.now()+30*86400000).toISOString().slice(0,10);if(PLANOS[k].creditos)DB.creditos+=PLANOS[k].creditos;salvar("plano");toast("Plano "+PLANOS[k].nome+" liberado por 30 dias.");render();}
 function liberarPacote(q){DB.creditos+=q;salvar("pacote");toast(q+" créditos liberados. Saldo: "+DB.creditos);render();}
 function aprovarPedido(id){const p=DB.pedidos.find(x=>x.id===id);p.status="liberado";
@@ -282,7 +331,21 @@ function telaConfig(){if(!adminLogado)return ir("admin");const L=DB.loja;
  +'<label>Responsável (assinatura do recibo)</label><input id="cf_resp" value="'+esc(L.responsavel)+'">'
  +'<label>WhatsApp da loja/MK (com DDD)</label><input id="cf_whats" value="'+esc(L.whats)+'">'
  +'<label>Chave Pix</label><input id="cf_pix" value="'+esc(L.pix)+'">'
- +'<div class="linha"><button class="principal" onclick="salvarLoja()">Salvar</button></div></div>'
+ +'<div class="grade"><div><label>Cobrança da manhã</label><input id="cf_manha" type="time" value="'+esc(L.horaManha||"09:00")+'"></div>'
+ +'<div><label>Cobrança da tarde</label><input id="cf_tarde" type="time" value="'+esc(L.horaTarde||"17:00")+'"></div></div>'
+ +'<div class="linha"><button class="principal" onclick="salvarLoja()">Salvar loja</button><button onclick="reabrirCadastro()">✏️ Reabrir cadastro do cliente</button></div>'
+ +"<p class='pequeno suave'>Cadastro do cliente: "+(DB.cadastroFeito?"concluído — configurações travadas para ele":"pendente")+(DB.cadastroReaberto?" · reaberto para corrigir":"")+".</p></div>"
+ +'<div class="card"><h2>API oficial do WhatsApp (só administrador)</h2>'
+ +"<p class='suave'>Tudo da API fica só aqui dentro da Administração MK. O cliente não vê nenhuma destas informações. A estrutura está preparada; o envio automático só liga com número dedicado, conta no WhatsApp Business Platform e modelo de mensagem aprovado pela Meta — sem fingir automação.</p>"
+ +'<label>Situação</label><select id="api_status">'
+ +["preparada, ainda não ativada","em configuração","ativa"].map(x=>'<option '+(DB.api.status===x?"selected":"")+">"+x+"</option>").join("")+"</select>"
+ +'<label>Número dedicado (com DDD)</label><input id="api_numero" inputmode="tel" value="'+esc(DB.api.numero)+'">'
+ +'<label>ID da conta WhatsApp Business</label><input id="api_conta" value="'+esc(DB.api.contaId)+'">'
+ +'<label>ID do número</label><input id="api_numid" value="'+esc(DB.api.numeroId)+'">'
+ +'<label>Modelo de mensagem aprovado</label><input id="api_modelo" value="'+esc(DB.api.modelo)+'" placeholder="Ex.: cobranca_fiado">'
+ +'<label>Observações</label><input id="api_obs" value="'+esc(DB.api.obs)+'">'
+ +'<div class="linha"><button class="principal" onclick="salvarApi()">Salvar API</button></div>'
+ +"<p class='pequeno suave'>Não guarde token/senha aqui neste aparelho. Quando for ativar, a chave fica no servidor, nunca na vista do cliente.</p></div>"
  +'<div class="card"><h2>Dados e backup</h2>'
  +"<p class='suave'>Nesta versão publicada os dados ficam guardados neste aparelho (memória persistente, funciona offline) e a fila de alterações fica registrada localmente. Faça backup regularmente e guarde o arquivo.</p>"
  +'<div class="linha"><button onclick="exportarBackup()">⬇ Exportar backup</button>'
@@ -290,10 +353,17 @@ function telaConfig(){if(!adminLogado)return ir("admin");const L=DB.loja;
  +'<p class="pequeno suave">Clientes: '+DB.clientes.length+" · lançamentos: "+DB.lancamentos.length+" · pagamentos: "+DB.pagamentos.length+" · cobranças registradas: "+DB.cobrancas.length+"</p></div>";}
 function lerLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{DB.loja.logo=r.result;salvar("logo");render()};r.readAsDataURL(f);}
 function salvarLoja(){DB.loja.nome=$("#cf_nome").value.trim();DB.loja.responsavel=$("#cf_resp").value.trim();
- DB.loja.whats=$("#cf_whats").value.trim();DB.loja.pix=$("#cf_pix").value.trim();salvar("loja");toast("Loja salva.");render();}
+ DB.loja.whats=$("#cf_whats").value.trim();DB.loja.pix=$("#cf_pix").value.trim();
+ DB.loja.horaManha=$("#cf_manha").value||"09:00";DB.loja.horaTarde=$("#cf_tarde").value||"17:00";
+ if(DB.loja.nome)DB.cadastroFeito=true;salvar("loja");toast("Loja salva.");render();}
+function salvarApi(){DB.api={status:$("#api_status").value,numero:$("#api_numero").value.trim(),contaId:$("#api_conta").value.trim(),numeroId:$("#api_numid").value.trim(),modelo:$("#api_modelo").value.trim(),obs:$("#api_obs").value.trim()};
+ salvar("api");toast("Informações da API salvas (só administrador).");render();}
 function exportarBackup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="backup-mk-fiado.json";a.click();}
 function importarBackup(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{DB=JSON.parse(t);salvar();render();toast("Backup importado.")}catch(e){toast("Arquivo inválido.")}});}
-function popupDiario(){if(estadoLicenca().estado==="travado"&&!adminLogado)return;const slot=hoje()+"-"+(new Date().getHours()<13?"manha":"tarde");
+function popupDiario(){if(!DB.cadastroFeito||DB.cadastroReaberto)return;if(estadoLicenca().estado==="travado"&&!adminLogado)return;
+ const agora=new Date(),hm=String(agora.getHours()).padStart(2,"0")+":"+String(agora.getMinutes()).padStart(2,"0");
+ if(hm<(DB.loja.horaManha||"09:00"))return;
+ const slot=hoje()+"-"+(hm<(DB.loja.horaTarde||"17:00")?"manha":"tarde");
  if(DB.ultimoPopup===slot)return;const fila=filaDoDia();if(!fila.length)return;
  DB.ultimoPopup=slot;salvar();
  modal("<h2>📲 Cobranças de hoje</h2><p class='suave'>"+fila.length+" cliente(s) vencido(s) sem posição. Aperte para enviar no WhatsApp, um por um.</p>"

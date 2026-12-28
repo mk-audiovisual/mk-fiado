@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MK Fiado — Cobrança no WhatsApp</title>
+<meta name="description" content="Controle de fiado com cobrança diária no WhatsApp, recibo em PDF e funcionamento offline.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{--bg:#080808;--card:#141414;--card2:#1b1b1b;--gold:#d4af37;--gold2:#f0d27a;--text:#f7f1de;--muted:#b8b0a0;--line:#2b2517;--ok:#37c978;--erro:#e05555}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:radial-gradient(900px 420px at 50% -120px,#3a2d0e 0%,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100dvh}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 96px}
+header.topo{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+header.topo img{width:54px;height:54px;border-radius:14px;border:1px solid var(--line)}
+header.topo h1{font-size:20px;margin:0;line-height:1.15}header.topo p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.selo{margin-left:auto;background:#000;border:1px solid var(--line);color:var(--gold2);font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 14px 38px rgba(0,0,0,.45)}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:16px 0 8px}
+.suave{color:var(--muted)}.pequeno{font-size:13px}.gold{color:var(--gold2)}.ok{color:var(--ok)}.erro{color:var(--erro)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:16px;font-family:inherit}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grade{grid-template-columns:1fr}}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#222;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit}
+button.principal{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;border:0}
+button.mini{padding:7px 11px;font-size:13px;border-radius:999px}button:disabled{opacity:.45}
+.linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.linha>*{flex:1}
+nav.abas{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.97);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.abas button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:9px 2px;border-radius:0;flex-direction:column;gap:2px}
+nav.abas button.ativo{color:var(--gold2)}nav.abas .ico{font-size:19px}
+.item{background:#0d0d0d;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.item .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.etiqueta{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-transform:uppercase}
+.etiqueta.ok{color:var(--ok);border-color:#1e4d33}.etiqueta.erro{color:#ff9a9a;border-color:#5a2323}.etiqueta.gold{color:var(--gold2);border-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:#0d0d0d;border:1px solid var(--line);border-radius:14px;padding:14px}.kpi b{font-size:21px;display:block}.kpi span{color:var(--muted);font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal .caixa{background:#151310;border:1px solid var(--gold);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:640px;max-height:92dvh;overflow:auto}
+.oculto{display:none!important}.rodape{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+video{width:100%;border-radius:14px;background:#000}
+.recibo{background:#fff;color:#111;border-radius:14px;padding:20px}.recibo .cab{background:#000;color:var(--gold2);margin:-20px -20px 16px;padding:16px 20px;border-radius:14px 14px 0 0;display:flex;gap:12px;align-items:center}
+.recibo .cab img{width:52px;height:52px;border-radius:10px;object-fit:cover}.recibo .valor{font-size:30px;font-weight:900}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topo">
+<img src="./icon-192.png" alt="MK">
+<div><h1>MK Fiado</h1><p>Cobrança no WhatsApp · <span id="nomeLojaTopo">sua loja</span></p></div>
+<span class="selo">v1.0</span>
+</header>
+<div class="linha" style="margin:0 0 14px">
+<button id="btnInstalar" class="principal oculto">⬇ Instalar aplicativo</button>
+<button onclick="abrirVideo('apresentacao.mp4','Apresentação')">▶ Apresentação</button>
+<button onclick="abrirVideo('tutorial.mp4','Aprenda comigo')">▶ Aprenda comigo</button>
+</div>
+<p class="pequeno suave" id="statusSync"></p>
+<main id="tela"></main>
+<div class="rodape">MK Audiovisual — o seu sonho junto com a nossa tecnologia.<br>Desenvolvedor: Claudinho Maceió</div>
+</div>
+<nav class="abas" id="abas"></nav>
+<div id="modal"></div>
+<script>
+const $=s=>document.querySelector(s);
+const BRL=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const hoje=()=>new Date().toISOString().slice(0,10);
+const fmtData=d=>d?d.split("-").reverse().join("/"):"—";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let DB;try{DB=JSON.parse(localStorage.getItem("mkfiado_v1"))||null}catch(e){DB=null}
+if(!DB)DB={loja:{nome:"",responsavel:"",whats:"",pix:"",logo:""},clientes:[],lancamentos:[],pagamentos:[],cobrancas:[],pedidos:[],plano:null,creditos:0,adminHash:"",fila:[],reciboSeq:0,ultimoPopup:""};
+let adminLogado=sessionStorage.getItem("mkfiado_admin")==="1";
+let aba="painel",clienteAberto=null,filaCobranca=[],filaIdx=0;
+function salvar(op){if(op)DB.fila.push({id:uid(),op,em:new Date().toISOString()});localStorage.setItem("mkfiado_v1",JSON.stringify(DB));statusSync();}
+function statusSync(){$("#statusSync").textContent=navigator.onLine?"● Online — dados guardados neste aparelho"+(DB.fila.length?" · "+DB.fila.length+" alteração(ões) na fila local":""):"● Offline — pode usar normalmente; tudo fica guardado neste aparelho e entra na fila.";$("#nomeLojaTopo").textContent=DB.loja.nome||"sua loja";}
+addEventListener("online",statusSync);addEventListener("offline",statusSync);
+const cliente=id=>DB.clientes.find(c=>c.id===id);
+const lancsDe=id=>DB.lancamentos.filter(l=>l.clienteId===id);
+const pagoDe=l=>DB.pagamentos.filter(p=>p.lancamentoId===l.id).reduce((s,p)=>s+ +p.valor,0);
+const saldoLanc=l=>Math.max(0,+l.valor-pagoDe(l));
+const saldoCliente=id=>lancsDe(id).reduce((s,l)=>s+saldoLanc(l),0);
+function vencido(l){return saldoLanc(l)>0.004&&l.vencimento&&l.vencimento<hoje()}
+function pausado(c){return c.posicaoAte&&c.posicaoAte>=hoje()}
+function devedores(){return DB.clientes.map(c=>({c,saldo:saldoCliente(c.id),venc:lancsDe(c.id).some(vencido)})).filter(x=>x.saldo>0.004)}
+function cobrancasHoje(c){return DB.cobrancas.filter(x=>x.clienteId===c.id&&x.data===hoje()).length}
+function msgCobranca(c,saldo){return "Olá, "+c.nome+"! Aqui é da "+(DB.loja.nome||"nossa loja")+". Passando para lembrar do seu fiado em aberto de "+BRL(saldo)+"."+(DB.loja.pix?" Você pode pagar pelo Pix: "+DB.loja.pix+".":"")+" Se já pagou ou precisa de um prazo, responde aqui pra gente combinar. Obrigado!"}
+function waLink(num,txt){const n=String(num||"").replace(/\D/g,"");return "https://wa.me/"+(n.length<=11?"55"+n:n)+"?text="+encodeURIComponent(txt)}
+function toast(m){alert(m)}
+function modal(html){$("#modal").innerHTML='<div class="modal" onclick="if(event.target===this)fecharModal()"><div class="caixa">'+html+"</div></div>"}
+function fecharModal(){$("#modal").innerHTML=""}
+function abrirVideo(src,titulo){modal("<h2>"+titulo+'</h2><video src="./'+src+'" controls autoplay playsinline></video><div class="linha"><button onclick="fecharModal()">Fechar</button></div>')}
+function render(){const abas=[["painel","🏠","Painel"],["clientes","👥","Clientes"],["cobrar","📲","Cobrar"]];
+ if(adminLogado)abas.push(["vender","💰","Vender"],["config","⚙️","Configuração"]);
+ abas.push(["admin","🔐",adminLogado?"Admin ✓":"Admin"]);
+ $("#abas").innerHTML=abas.map(a=>'<button class="'+(aba===a[0]?"ativo":"")+'" onclick="ir(\''+a[0]+'\')"><span class="ico">'+a[1]+"</span>"+a[2]+"</button>").join("");
+ ({painel:telaPainel,clientes:telaClientes,cobrar:telaCobrar,vender:telaVender,config:telaConfig,admin:telaAdmin}[aba]||telaPainel)();statusSync();}
+function ir(a){aba=a;clienteAberto=null;render();scrollTo(0,0)}
+function telaPainel(){const dev=devedores(),total=dev.reduce((s,x)=>s+x.saldo,0),venc=dev.filter(x=>x.venc);
+ const venceHoje=DB.lancamentos.filter(l=>saldoLanc(l)>0.004&&l.vencimento===hoje()).reduce((s,l)=>s+saldoLanc(l),0);
+ const mes=hoje().slice(0,7),recMes=DB.pagamentos.filter(p=>p.data.startsWith(mes)).reduce((s,p)=>s+ +p.valor,0);
+ $("#tela").innerHTML=(!DB.loja.nome?'<div class="card"><h2>Bem-vindo ao MK Fiado</h2><p class="suave">Primeiro cadastre a loja na área do administrador (🔐 Admin). Depois é só cadastrar cliente, lançar o fiado e cobrar no WhatsApp.</p></div>':"")
+ +'<div class="card"><h2>Painel</h2><div class="kpis">'
+ +'<div class="kpi"><span>Total a receber</span><b>'+BRL(total)+'</b></div>'
+ +'<div class="kpi"><span>Vence hoje</span><b>'+BRL(venceHoje)+'</b></div>'
+ +'<div class="kpi"><span>Clientes vencidos</span><b class="'+(venc.length?"erro":"ok")+'">'+venc.length+'</b></div>'
+ +'<div class="kpi"><span>Recebido no mês</span><b class="ok">'+BRL(recMes)+'</b></div></div>'
+ +'<div class="linha"><button class="principal" onclick="ir(\'cobrar\')">📲 Cobrar vencidos ('+venc.filter(x=>!pausado(x.c)).length+')</button><button onclick="ir(\'clientes\')">➕ Novo fiado</button></div></div>'
+ +'<div class="card"><h2>Maiores devedores</h2>'+(dev.sort((a,b)=>b.saldo-a.saldo).slice(0,8).map(x=>
+ '<div class="item"><b>'+esc(x.c.nome)+"</b> "+(x.venc?'<span class="etiqueta erro">vencido</span>':"")+" "+(pausado(x.c)?'<span class="etiqueta gold">prometeu '+fmtData(x.c.posicaoAte)+"</span>":"")
+ +'<div class="suave pequeno">Saldo '+BRL(x.saldo)+" · cobranças hoje: "+cobrancasHoje(x.c)+"/2</div>"
+ +'<div class="acoes"><button class="mini" onclick="abrirCliente(\''+x.c.id+'\')">Abrir</button><button class="mini" onclick="cobrarUm(\''+x.c.id+'\')">Cobrar no WhatsApp</button></div></div>').join("")||'<p class="suave">Nenhum fiado em aberto. 🎉</p>')+"</div>";}
+function telaClientes(){if(clienteAberto)return telaCliente(clienteAberto);
+ $("#tela").innerHTML='<div class="card"><h2>Clientes</h2><input id="busca" placeholder="Buscar por nome ou WhatsApp" oninput="listaClientes()"><div id="listaCli" style="margin-top:12px"></div></div>'
+ +'<div class="card"><h2>Novo cliente</h2><label>Nome</label><input id="nc_nome"><label>WhatsApp (com DDD)</label><input id="nc_whats" inputmode="tel">'
+ +'<label>Limite de fiado (R$, opcional)</label><input id="nc_limite" inputmode="decimal">'
+ +'<div class="linha"><button class="principal" onclick="novoCliente()">Cadastrar cliente</button></div></div>';listaClientes();}
+function listaClientes(){const q=($("#busca")?.value||"").toLowerCase();
+ $("#listaCli").innerHTML=DB.clientes.filter(c=>c.nome.toLowerCase().includes(q)||c.whats.includes(q)).map(c=>
+ '<div class="item"><b>'+esc(c.nome)+'</b> <span class="suave pequeno">'+esc(c.whats)+"</span>"
+ +'<div class="suave pequeno">Saldo: <b class="'+(saldoCliente(c.id)>0?"gold":"ok")+'">'+BRL(saldoCliente(c.id))+"</b>"+(c.limite?" · limite "+BRL(c.limite):"")+"</div>"
+ +'<div class="acoes"><button class="mini" onclick="abrirCliente(\''+c.id+'\')">Abrir</button></div></div>').join("")||'<p class="suave">Nenhum cliente ainda.</p>';}
+function novoCliente(){const nome=$("#nc_nome").value.trim(),whats=$("#nc_whats").value.trim();
+ if(!nome||!whats)return toast("Informe nome e WhatsApp.");
+ DB.clientes.push({id:uid(),nome,whats,limite:parseFloat(($("#nc_limite").value||"").replace(",","."))||0,posicaoAte:""});salvar("cliente");render();}
+function abrirCliente(id){clienteAberto=id;aba="clientes";render()}
+function telaCliente(id){const c=cliente(id);if(!c)return ir("clientes");
+ $("#tela").innerHTML='<div class="card"><button class="mini" onclick="clienteAberto=null;render()">← Clientes</button>'
+ +'<h2 style="margin-top:10px">'+esc(c.nome)+'</h2><p class="suave">'+esc(c.whats)+' · Saldo <b class="gold">'+BRL(saldoCliente(id))+"</b>"
+ +(pausado(c)?'<br><span class="etiqueta gold">Deu posição — prometeu pagar até '+fmtData(c.posicaoAte)+" (cobrança pausada)</span>":"")+"</p>"
+ +'<div class="linha"><button onclick="cobrarUm(\''+id+'\')">📲 Cobrar agora</button><button onclick="marcarPosicao(\''+id+'\')">✋ Cliente deu posição</button></div></div>'
+ +'<div class="card"><h2>Lançar fiado</h2><label>Descrição</label><input id="lf_desc" placeholder="Ex.: compra no balcão">'
+ +'<div class="grade"><div><label>Valor (R$)</label><input id="lf_valor" inputmode="decimal"></div>'
+ +'<div><label>Vencimento</label><input id="lf_venc" type="date" value="'+hoje()+'"></div></div>'
+ +'<div class="linha"><button class="principal" onclick="lancarFiado(\''+id+'\')">Lançar fiado</button></div></div>'
+ +'<div class="card"><h2>Histórico</h2>'+(lancsDe(id).slice().reverse().map(l=>{const s=saldoLanc(l);return '<div class="item"><b>'+esc(l.descricao||"Fiado")+"</b> "
+ +(s<=0.004?'<span class="etiqueta ok">quitado</span>':vencido(l)?'<span class="etiqueta erro">vencido</span>':'<span class="etiqueta gold">em aberto</span>')
+ +'<div class="suave pequeno">'+fmtData(l.data)+" · vence "+fmtData(l.vencimento)+" · total "+BRL(l.valor)+" · pago "+BRL(pagoDe(l))+" · <b>falta "+BRL(s)+"</b></div>"
+ +DB.pagamentos.filter(p=>p.lancamentoId===l.id).map(p=>'<div class="suave pequeno">💵 '+fmtData(p.data)+" — "+BRL(p.valor)+" via "+esc(p.forma)+' <button class="mini" onclick="recibo(\''+p.id+'\')">Recibo PDF</button></div>').join("")
+ +(s>0.004?'<div class="acoes"><button class="mini principal" onclick="darBaixa(\''+l.id+'\')">Dar baixa / registrar pagamento</button></div>':"")+"</div>"}).join("")||'<p class="suave">Sem lançamentos.</p>')+"</div>";}
+function lancarFiado(id){const v=parseFloat(($("#lf_valor").value||"").replace(",","."));
+ if(!v||v<=0)return toast("Informe o valor.");
+ DB.lancamentos.push({id:uid(),clienteId:id,descricao:$("#lf_desc").value.trim(),valor:v,data:hoje(),vencimento:$("#lf_venc").value||hoje()});salvar("fiado");render();}
+function darBaixa(lancId){const l=DB.lancamentos.find(x=>x.id===lancId),s=saldoLanc(l);
+ modal("<h2>Registrar pagamento</h2><p class='suave'>Falta "+BRL(s)+". Pagou tudo, zera; pagou parte, diminui o saldo.</p>"
+ +'<label>Valor pago (R$)</label><input id="pg_valor" inputmode="decimal" value="'+s.toFixed(2).replace(".",",")+'">'
+ +'<label>Forma</label><select id="pg_forma"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>'
+ +'<div class="linha"><button onclick="fecharModal()">Cancelar</button><button class="principal" onclick="confirmarBaixa(\''+lancId+'\')">Confirmar e gerar recibo</button></div>');}
+function confirmarBaixa(lancId){const v=parseFloat(($("#pg_valor").value||"").replace(",","."));
+ if(!v||v<=0)return toast("Informe o valor pago.");
+ const p={id:uid(),lancamentoId:lancId,valor:v,forma:$("#pg_forma").value,data:hoje(),numero:++DB.reciboSeq};
+ DB.pagamentos.push(p);salvar("pagamento");fecharModal();render();recibo(p.id);}
+function marcarPosicao(id){modal("<h2>Cliente deu posição</h2><p class='suave'>A cobrança diária para até a data prometida. Se não pagar, volta sozinha.</p>"
+ +'<label>Prometeu pagar até</label><input id="pos_data" type="date" value="'+hoje()+'">'
+ +'<div class="linha"><button onclick="fecharModal()">Cancelar</button><button class="principal" onclick="confirmarPosicao(\''+id+'\')">Pausar cobrança</button></div>');}
+function confirmarPosicao(id){cliente(id).posicaoAte=$("#pos_data").value;salvar("posicao");fecharModal();render();}
+function registrarCobranca(c){DB.cobrancas.push({id:uid(),clienteId:c.id,data:hoje(),em:new Date().toISOString()});
+ if(DB.plano==="automatico"&&DB.creditos>0)DB.creditos--;salvar("cobranca");}
+function cobrarUm(id){const c=cliente(id);registrarCobranca(c);open(waLink(c.whats,msgCobranca(c,saldoCliente(id))),'_blank');render();}
+function filaDoDia(){return devedores().filter(x=>x.venc&&!pausado(x.c)&&cobrancasHoje(x.c)<2)}
+function telaCobrar(){const fila=filaDoDia();
+ $("#tela").innerHTML='<div class="card"><h2>Cobrança diária</h2>'
+ +"<p class='suave'>Quem está vencido e não deu posição recebe cobrança <b>2 vezes por dia, todos os dias</b>, até responder. Quem prometeu pagar fica pausado até a data prometida.</p>"
+ +(adminLogado&&DB.plano?"<p class='pequeno'>Plano "+(DB.plano==="automatico"?"Automático":"Básico")+(DB.plano==="automatico"?' · créditos de cobrança: <b class="'+(DB.creditos<30?"erro":"gold")+'">'+DB.creditos+"</b>":"")+"</p>":"")
+ +'<div class="linha"><button class="principal" onclick="iniciarFila()" '+(fila.length?"":"disabled")+">📲 Cobrar vencidos ("+fila.length+')</button></div><div id="filaArea" style="margin-top:14px"></div></div>'
+ +'<div class="card"><h2>Na fila de hoje</h2>'+(fila.map(x=>'<div class="item"><b>'+esc(x.c.nome)+'</b> <span class="etiqueta erro">vencido</span>'
+ +'<div class="suave pequeno">Saldo '+BRL(x.saldo)+" · cobranças hoje "+cobrancasHoje(x.c)+"/2 · total já cobradas: "+DB.cobrancas.filter(k=>k.clienteId===x.c.id).length+"</div>"
+ +'<div class="acoes"><button class="mini" onclick="cobrarUm(\''+x.c.id+'\')">Cobrar agora</button><button class="mini" onclick="marcarPosicao(\''+x.c.id+'\')">Deu posição</button></div></div>').join("")||'<p class="suave">Ninguém para cobrar agora. 🎉</p>')+"</div>";}
+function iniciarFila(){filaCobranca=filaDoDia().map(x=>x.c.id);filaIdx=0;mostrarFila();}
+function mostrarFila(){const area=$("#filaArea");if(!area)return;
+ if(filaIdx>=filaCobranca.length){area.innerHTML='<p class="ok"><b>Fila concluída.</b> Todos os vencidos de agora foram cobrados.</p>';return;}
+ const c=cliente(filaCobranca[filaIdx]);
+ area.innerHTML='<div class="item"><b>'+(filaIdx+1)+" de "+filaCobranca.length+" — "+esc(c.nome)+'</b><div class="suave pequeno">Saldo '+BRL(saldoCliente(c.id))+"</div>"
+ +'<div class="acoes"><button class="mini principal" onclick="filaEnviar()">Abrir WhatsApp e enviar</button><button class="mini" onclick="filaIdx++;mostrarFila()">Pular</button></div></div>';}
+function filaEnviar(){const c=cliente(filaCobranca[filaIdx]);registrarCobranca(c);open(waLink(c.whats,msgCobranca(c,saldoCliente(c.id))),'_blank');filaIdx++;mostrarFila();}
+function extenso(v){const u=["","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"],d=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"],c=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+ function n(x){if(x===0)return"";if(x===100)return"cem";let s="";if(x>=100){s+=c[Math.floor(x/100)];x%=100;if(x)s+=" e "}if(x>=20){s+=d[Math.floor(x/10)];x%=10;if(x)s+=" e "}if(x)s+=u[x];return s}
+ const i=Math.floor(v),cent=Math.round((v-i)*100);let s=n(i)+(i===1?" real":" reais");if(cent)s+=" e "+n(cent)+(cent===1?" centavo":" centavos");return s.charAt(0).toUpperCase()+s.slice(1)}
+function recibo(pagId){const p=DB.pagamentos.find(x=>x.id===pagId);if(!p)return;
+ const l=DB.lancamentos.find(x=>x.id===p.lancamentoId),c=cliente(l.clienteId),resta=saldoLanc(l);
+ modal('<div class="recibo"><div class="cab">'+(DB.loja.logo?'<img src="'+DB.loja.logo+'">':"")+'<div><b style="font-size:19px">'+esc(DB.loja.nome||"Loja")+'</b><br><small>Recibo Nº '+String(p.numero||1).padStart(4,"0")+" · "+fmtData(p.data)+(DB.loja.whats?" · "+esc(DB.loja.whats):"")+"</small></div></div>"
+ +'<div class="valor">'+BRL(p.valor)+"</div><p>("+extenso(p.valor)+")</p>"
+ +"<p>Recebemos de <b>"+esc(c.nome)+"</b>, via <b>"+esc(p.forma)+"</b>, referente a "+esc(l.descricao||"fiado")+".</p>"
+ +"<p>"+(resta<=0.004?'<b style="color:#1a7a3c">✔ Fiado quitado.</b>':"Ainda resta <b>"+BRL(resta)+"</b> em aberto.")+"</p>"
+ +'<p style="margin-top:34px">___________________________<br>'+esc(DB.loja.responsavel||DB.loja.nome||"Responsável")+"</p></div>"
+ +'<div class="linha"><button class="principal" onclick="baixarReciboPDF(\''+pagId+'\')">⬇ Baixar PDF</button>'
+ +'<button onclick="compartilharRecibo(\''+pagId+'\')">Compartilhar</button><button onclick="fecharModal()">Fechar</button></div>');}
+function pdfRecibo(pagId){const p=DB.pagamentos.find(x=>x.id===pagId),l=DB.lancamentos.find(x=>x.id===p.lancamentoId),c=cliente(l.clienteId),resta=saldoLanc(l);
+ const linhas=[DB.loja.nome||"Loja","Recibo N. "+String(p.numero||1).padStart(4,"0")+" - "+fmtData(p.data),"",BRL(p.valor),"("+extenso(p.valor)+")","",
+ "Recebemos de "+c.nome+", via "+p.forma+",","referente a "+(l.descricao||"fiado")+".","",
+ resta<=0.004?"Fiado quitado.":"Ainda resta "+BRL(resta)+" em aberto.","","",DB.loja.responsavel||DB.loja.nome||"Responsavel"];
+ const ep=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+ let txt="BT /F1 20 Tf 56 760 Td ";linhas.forEach((ln,i)=>{txt+="("+ep(ln)+") Tj 0 "+(i===3?-34:-24)+" Td ";if(i===1)txt+="/F1 13 Tf ";if(i===3)txt+="/F1 26 Tf ";if(i===4)txt+="/F1 13 Tf "});txt+="ET";
+ const objs=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+ "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+ "<< /Length "+txt.length+" >>\nstream\n"+txt+"\nendstream","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"];
+ let pdf="%PDF-1.4\n";const off=[0];objs.forEach((o,i)=>{off.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+ const xref=pdf.length;pdf+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n ").join("\n")+"\ntrailer << /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ return new Blob([pdf],{type:"application/pdf"});}
+function baixarReciboPDF(id){const a=document.createElement("a");a.href=URL.createObjectURL(pdfRecibo(id));a.download="recibo-mk-fiado.pdf";a.click();}
+async function compartilharRecibo(id){const f=new File([pdfRecibo(id)],"recibo-mk-fiado.pdf",{type:"application/pdf"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Recibo"})}catch(e){}}else baixarReciboPDF(id);}
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function telaAdmin(){
+ if(adminLogado){$("#tela").innerHTML='<div class="card"><h2>Administrador MK</h2>'
+ +"<p class='suave'>Você está na área do administrador: valores, planos, pacotes, liberação e configuração ficam só aqui, ocultos para o funcionário.</p>"
+ +'<div class="linha"><button onclick="ir(\'vender\')">💰 Planos e liberação</button><button onclick="ir(\'config\')">⚙️ Configuração</button>'
+ +'<button onclick="adminLogado=false;sessionStorage.removeItem(\'mkfiado_admin\');ir(\'painel\')">Sair</button></div></div>';return;}
+ const primeiro=!DB.adminHash;
+ $("#tela").innerHTML='<div class="card"><h2>'+(primeiro?"Criar acesso do administrador MK":"Administrador MK")+"</h2>"
+ +"<p class='suave'>"+(primeiro?"Defina o login e a senha do administrador. Guarde bem: é esse acesso que libera valores, planos e configuração.":"Entre com o login e a senha do administrador.")+"</p>"
+ +'<label>Login</label><input id="adm_login" autocapitalize="none" placeholder="claudinho">'
+ +'<label>Senha</label><input id="adm_senha" type="password">'
+ +'<div class="linha"><button class="principal" onclick="entrarAdmin()">'+(primeiro?"Criar e entrar":"Entrar")+"</button></div></div>";}
+async function entrarAdmin(){const login=$("#adm_login").value.trim().toLowerCase(),senha=$("#adm_senha").value;
+ if(!login||!senha)return toast("Informe login e senha.");
+ const h=await sha(login+"|"+senha);
+ if(!DB.adminHash){DB.adminHash=h;salvar("admin");}
+ else if(h!==DB.adminHash)return toast("Login ou senha não conferem.");
+ adminLogado=true;sessionStorage.setItem("mkfiado_admin","1");ir("vender");}
+const PLANOS={basico:{nome:"Básico",preco:97,desc:"Cobrança guiada no WhatsApp, fila diária para apertar e enviar."},
+ automatico:{nome:"Automático",preco:197,desc:"Cobrança automática com API oficial do WhatsApp, 300 cobranças/mês incluídas.",creditos:300}};
+const PACOTES=[{q:200,p:49.90},{q:500,p:99.90},{q:1000,p:179.90}];
+function telaVender(){if(!adminLogado)return ir("admin");
+ $("#tela").innerHTML='<div class="card"><h2>Planos (só administrador)</h2>'
+ +"<p class='suave'>O cliente solicita, o pedido fica pendente e só a Administração MK libera. Plano vale 30 dias.</p>"
+ +Object.entries(PLANOS).map(([k,p])=>'<div class="item"><b>'+p.nome+" — "+BRL(p.preco)+'/mês</b><div class="suave pequeno">'+p.desc+"</div>"
+ +'<div class="acoes"><button class="mini" onclick="solicitar(\'plano\',\''+k+'\')">Registrar solicitação</button>'
+ +'<button class="mini principal" onclick="liberarPlano(\''+k+'\')">Liberar agora</button></div></div>').join("")
+ +"<h3>Pacotes extras de cobrança</h3>"
+ +PACOTES.map(p=>'<div class="item"><b>'+p.q+" cobranças — "+BRL(p.p)+"</b>"
+ +'<div class="acoes"><button class="mini" onclick="solicitar(\'pacote\',\''+p.q+'\')">Registrar solicitação</button>'
+ +'<button class="mini principal" onclick="liberarPacote('+p.q+')">Liberar agora</button></div></div>').join("")
+ +'<p>Plano atual: <b class="gold">'+(DB.plano?PLANOS[DB.plano].nome:"nenhum")+'</b> · créditos: <b class="gold">'+DB.creditos+"</b></p></div>"
+ +'<div class="card"><h2>Pedidos pendentes</h2>'+(DB.pedidos.filter(p=>p.status==="pendente").map(p=>
+ '<div class="item"><b>'+(p.tipo==="plano"?"Plano "+PLANOS[p.item].nome:"Pacote "+p.item+" cobranças")+'</b><div class="suave pequeno">Solicitado em '+fmtData(p.data)+"</div>"
+ +'<div class="acoes"><button class="mini principal" onclick="aprovarPedido(\''+p.id+'\')">Liberar</button>'
+ +'<button class="mini" onclick="recusarPedido(\''+p.id+'\')">Recusar</button></div></div>').join("")||'<p class="suave">Nenhum pedido pendente.</p>')+"</div>";}
+function solicitar(tipo,item){DB.pedidos.push({id:uid(),tipo,item,status:"pendente",data:hoje()});salvar("pedido");
+ const txt=tipo==="plano"?"Quero assinar o plano "+PLANOS[item].nome+" do MK Fiado ("+BRL(PLANOS[item].preco)+"/mês).":"Quero o pacote de "+item+" cobranças do MK Fiado.";
+ if(DB.loja.whats)open(waLink(DB.loja.whats,txt),'_blank');render();}
+function liberarPlano(k){DB.plano=k;if(PLANOS[k].creditos)DB.creditos+=PLANOS[k].creditos;salvar("plano");toast("Plano "+PLANOS[k].nome+" liberado por 30 dias.");render();}
+function liberarPacote(q){DB.creditos+=q;salvar("pacote");toast(q+" créditos liberados. Saldo: "+DB.creditos);render();}
+function aprovarPedido(id){const p=DB.pedidos.find(x=>x.id===id);p.status="liberado";
+ if(p.tipo==="plano"){DB.plano=p.item;if(PLANOS[p.item].creditos)DB.creditos+=PLANOS[p.item].creditos}else DB.creditos+=+p.item;
+ salvar("liberacao");render();}
+function recusarPedido(id){DB.pedidos.find(x=>x.id===id).status="recusado";salvar("pedido");render();}
+function telaConfig(){if(!adminLogado)return ir("admin");const L=DB.loja;
+ $("#tela").innerHTML='<div class="card"><h2>Configuração da loja</h2>'
+ +(L.logo?'<img src="'+L.logo+'" style="width:84px;height:84px;border-radius:14px;object-fit:cover">':"")
+ +'<label>Logo da loja (aparece no recibo)</label><input type="file" accept="image/*" onchange="lerLogo(this)">'
+ +'<label>Nome da loja</label><input id="cf_nome" value="'+esc(L.nome)+'">'
+ +'<label>Responsável (assinatura do recibo)</label><input id="cf_resp" value="'+esc(L.responsavel)+'">'
+ +'<label>WhatsApp da loja/MK (com DDD)</label><input id="cf_whats" value="'+esc(L.whats)+'">'
+ +'<label>Chave Pix</label><input id="cf_pix" value="'+esc(L.pix)+'">'
+ +'<div class="linha"><button class="principal" onclick="salvarLoja()">Salvar</button></div></div>'
+ +'<div class="card"><h2>Dados e backup</h2>'
+ +"<p class='suave'>Nesta versão publicada os dados ficam guardados neste aparelho (memória persistente, funciona offline) e a fila de alterações fica registrada localmente. Faça backup regularmente e guarde o arquivo.</p>"
+ +'<div class="linha"><button onclick="exportarBackup()">⬇ Exportar backup</button>'
+ +'<label class="btn" style="flex:1">⬆ Importar backup<input type="file" accept=".json" class="oculto" onchange="importarBackup(this)"></label></div>'
+ +'<p class="pequeno suave">Clientes: '+DB.clientes.length+" · lançamentos: "+DB.lancamentos.length+" · pagamentos: "+DB.pagamentos.length+" · cobranças registradas: "+DB.cobrancas.length+"</p></div>";}
+function lerLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{DB.loja.logo=r.result;salvar("logo");render()};r.readAsDataURL(f);}
+function salvarLoja(){DB.loja.nome=$("#cf_nome").value.trim();DB.loja.responsavel=$("#cf_resp").value.trim();
+ DB.loja.whats=$("#cf_whats").value.trim();DB.loja.pix=$("#cf_pix").value.trim();salvar("loja");toast("Loja salva.");render();}
+function exportarBackup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:"application/json"}));a.download="backup-mk-fiado.json";a.click();}
+function importarBackup(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{DB=JSON.parse(t);salvar();render();toast("Backup importado.")}catch(e){toast("Arquivo inválido.")}});}
+function popupDiario(){const slot=hoje()+"-"+(new Date().getHours()<13?"manha":"tarde");
+ if(DB.ultimoPopup===slot)return;const fila=filaDoDia();if(!fila.length)return;
+ DB.ultimoPopup=slot;salvar();
+ modal("<h2>📲 Cobranças de hoje</h2><p class='suave'>"+fila.length+" cliente(s) vencido(s) sem posição. Aperte para enviar no WhatsApp, um por um.</p>"
+ +fila.map(x=>'<div class="item"><b>'+esc(x.c.nome)+'</b><div class="suave pequeno">Saldo '+BRL(x.saldo)+" · cobranças hoje "+cobrancasHoje(x.c)+"/2</div></div>").join("")
+ +'<div class="linha"><button onclick="fecharModal()">Depois</button><button class="principal" onclick="fecharModal();ir(\'cobrar\');iniciarFila()">Cobrar agora</button></div>');}
+let promptInstalar=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInstalar=e;
+ if(!localStorage.getItem("mkfiado_instalado"))$("#btnInstalar").classList.remove("oculto");});
+$("#btnInstalar").onclick=async()=>{if(!promptInstalar)return;promptInstalar.prompt();
+ const r=await promptInstalar.userChoice;if(r.outcome==="accepted"){localStorage.setItem("mkfiado_instalado","1");$("#btnInstalar").classList.add("oculto");}};
+addEventListener("appinstalled",()=>{localStorage.setItem("mkfiado_instalado","1");$("#btnInstalar").classList.add("oculto");});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();setTimeout(popupDiario,600);
+</script>
+</body>
+</html>
